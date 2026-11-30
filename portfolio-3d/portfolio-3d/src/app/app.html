@@ -1,0 +1,57 @@
+<main class="app" [class.con-panel]="elegido() !== null" [class.adentro]="modo() === 'adentro'">
+  <app-escena [seleccionado]="elegido()" [modo]="modo()" [margen]="margen()" (elegir)="abrir($event)" (sinWebgl)="sinWebgl.set(true)" (caminar)="cerrar()" />
+
+  <header class="intro">
+    <h1>{{ perfil.nombre }}</h1>
+    <p class="rol">{{ perfil.rol }} · Java, Spring Boot y Angular</p>
+    <p class="disponible">Disponible: Córdoba o remoto</p>
+  </header>
+
+  <nav class="enlaces" aria-label="Enlaces">
+    @if (modo() === 'adentro') {
+      <button type="button" class="salir" (click)="cambiarModo('afuera')">Ver desde afuera</button>
+    }
+    <a [href]="perfil.github" target="_blank" rel="noopener">GitHub</a>
+    <a [href]="perfil.linkedin" target="_blank" rel="noopener">LinkedIn</a>
+    <a class="cv" [href]="perfil.cv" download>Descargar CV</a>
+  </nav>
+
+  @if (sinWebgl()) {
+    <section class="sin-webgl">
+      <h2>Tu navegador no muestra 3D</h2>
+      <p>Igual podés recorrer todo desde acá abajo.</p>
+    </section>
+  }
+
+  <footer class="pie">
+    @if (modo() === 'afuera' && !sinWebgl()) {
+      <button type="button" class="entrar" (click)="cambiarModo('adentro')">Entrar al cuarto</button>
+      <p class="ayuda">Arrastrá para girar · tocá un objeto para abrirlo</p>
+    } @else if (modo() === 'adentro') {
+      <p class="ayuda">
+        @if (tactil) { Arrastrá para mirar · tocá el piso para caminar · usá las flechas para cambiar de sección }
+        @else { Arrastrá para mirar · caminá con WASD o haciendo clic en el piso · usá las flechas para cambiar de sección }
+      </p>
+    }
+    <nav class="secciones" aria-label="Secciones">
+      @for (s of secciones; track s.id) {
+        <button type="button" [attr.aria-pressed]="elegido() === s.id" (click)="abrir(s.id)">{{ s.nombre }}</button>
+      }
+    </nav>
+  </footer>
+
+  @if (!sinWebgl()) {
+    <button type="button" class="salto izq" [style.top.px]="flechasArriba()" (click)="abrir(anterior().id)" [attr.aria-label]="'Sección anterior: ' + anterior().nombre">
+      <span class="circulo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></span>
+      <span class="destino">{{ anterior().nombre }}</span>
+    </button>
+    <button type="button" class="salto der" [style.top.px]="flechasArriba()" [style.right.px]="margen().derecha > 0 ? margen().derecha + 4 : null" (click)="abrir(siguiente().id)" [attr.aria-label]="'Sección siguiente: ' + siguiente().nombre">
+      <span class="destino">{{ siguiente().nombre }}</span>
+      <span class="circulo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></span>
+    </button>
+  }
+
+  <div class="fundido" [class.activo]="fundido()" aria-hidden="true"></div>
+
+  <app-panel [id]="elegido()" (cerrar)="cerrar()" (ir)="abrir($event)" />
+</main>

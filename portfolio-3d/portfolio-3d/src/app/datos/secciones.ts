@@ -1,0 +1,127 @@
+export type SeccionId = 'sobre' | 'pinatech' | 'aulaquest' | 'stack' | 'formacion' | 'contacto';
+
+export interface Seccion {
+  id: SeccionId;
+  /** Nombre corto que se muestra en la etiqueta flotante y en la navegación. */
+  nombre: string;
+  /** Objeto del cuarto que representa la sección. */
+  objeto: string;
+}
+
+export const SECCIONES: Seccion[] = [
+  { id: 'sobre', nombre: 'Sobre mí', objeto: 'El cuadro' },
+  { id: 'pinatech', nombre: 'Pinatech', objeto: 'El monitor' },
+  { id: 'aulaquest', nombre: 'AulaQuest', objeto: 'El póster' },
+  { id: 'stack', nombre: 'Stack', objeto: 'La PC' },
+  { id: 'formacion', nombre: 'Formación', objeto: 'La biblioteca' },
+  { id: 'contacto', nombre: 'Contacto', objeto: 'El celular' },
+];
+
+export const PERFIL = {
+  nombre: 'Federico Aris',
+  nombreCompleto: 'Federico Nicolás Aris',
+  rol: 'Desarrollador Full Stack Junior',
+  ubicacion: 'Córdoba, Argentina',
+  email: 'fedearis75@gmail.com',
+  github: 'https://github.com/421442-Aris-Federico-Nicolas',
+  linkedin: 'https://www.linkedin.com/in/federico-nicolas-aris-1001b6199/',
+  cv: 'cv/Federico_Aris_CV.pdf',
+};
+
+export const PINATECH = {
+  sitio: 'https://pinatech.com.ar',
+  codigo: 'https://github.com/421442-Aris-Federico-Nicolas/Pinatech',
+  intro: [
+    'Pinatech es una tienda online de hardware y servicio técnico de Córdoba. Vende componentes y periféricos con envío a todo el país, y recibe equipos para reparar.',
+    'La diseñé y programé solo, de punta a punta: el modelo de datos, la API, el frontend, las integraciones de pago y envío y el despliegue. Ya está en producción en pinatech.com.ar.',
+  ],
+  funciones: [
+    {
+      titulo: 'Catálogo',
+      detalle: 'Productos con especificaciones, imágenes y variantes de color. Búsqueda, filtros por categoría, marca y precio, y distintos criterios de orden.',
+    },
+    {
+      titulo: 'Compra y pago',
+      detalle: 'Carrito y checkout con Mercado Pago o transferencia bancaria, que tiene 15% de descuento. El comprobante de la transferencia lo revisa un administrador.',
+    },
+    {
+      titulo: 'Envíos',
+      detalle: 'Cotización de envío a domicilio en el checkout con la API de Zipnova, y seguimiento del paquete por webhooks.',
+    },
+    {
+      titulo: 'Stock con reservas',
+      detalle: 'Al crear un pedido se reservan las unidades. Si no se paga a tiempo, un proceso programado cancela el pedido y libera el stock.',
+    },
+    {
+      titulo: 'Servicio técnico',
+      detalle: 'El cliente abre un ticket con adjuntos. Un administrador le asigna un técnico, que carga diagnóstico, presupuesto y estado; cada cambio queda en el historial.',
+    },
+    {
+      titulo: 'Panel de administración',
+      detalle: 'Resumen del negocio, ventas, alta y edición de productos, e inventario con ajustes manuales de stock que piden un motivo.',
+    },
+  ],
+  decisiones: [
+    'Monolito modular en Spring Boot: catálogo, inventario, pedidos, pagos y servicio técnico viven en módulos separados, cada uno con sus controladores, servicios y DTOs.',
+    'Sesiones con JWT de corta duración y refresh tokens rotativos en cookies HttpOnly. Los permisos de cliente, técnico y administrador se validan en la API, no solo en Angular.',
+    'El backend recalcula todos los precios y cada pedido guarda una copia del precio al momento de la compra, así un cambio en el catálogo no altera pedidos viejos.',
+    'Los webhooks de Mercado Pago y Zipnova se verifican contra el proveedor antes de cambiar un pedido, y pagos, reservas y reembolsos son idempotentes.',
+    'Esquema de base versionado con Flyway, entornos con Docker Compose y CI en GitHub Actions que corre los tests y arma las imágenes.',
+  ],
+  stack: ['Java 21', 'Spring Boot 3', 'Angular 21', 'PostgreSQL 17', 'Spring Security', 'Flyway', 'Docker', 'GitHub Actions', 'Mercado Pago', 'Zipnova'],
+  galeria: [
+    { src: 'assets/pinatech.webp', alt: 'Portada de Pinatech con su mascota, un perro con un destornillador', proporcion: '2.36 / 1' },
+    // Capturas del sitio real en pinatech.com.ar
+    { src: 'assets/pinatech-inicio.webp', alt: 'Página de inicio de pinatech.com.ar con el banner de envíos a todo el país', proporcion: '791 / 500' },
+    { src: 'assets/pinatech-login.webp', alt: 'Pantalla de inicio de sesión de pinatech.com.ar', proporcion: '791 / 500' },
+    { src: 'assets/pinatech-catalogo.webp', alt: 'Catálogo de pinatech.com.ar con filtros por categoría, marca y precio, y tarjetas de productos', proporcion: '791 / 500' },
+    { src: 'assets/pinatech-admin.webp', alt: 'Panel de administración de Pinatech en la sección de inventario, con stock disponible y reservado por producto', proporcion: '791 / 500' },
+  ],
+};
+
+export const AULAQUEST = {
+  sitio: 'https://aulaquest.marketplace-utn.tech/o/tup',
+  periodo: 'Sep. – nov. 2026',
+  intro: [
+    'AulaQuest es una plataforma web gamificada para aprender programación, hecha como Trabajo Práctico Integrador en la UTN FRC. Cada curso es un mapa de desafíos con experiencia, monedas, vidas y ranking.',
+    'Buscaba resolver dos problemas: sostener la motivación del alumno y, con la IA al alcance de todos, que el docente pueda ver cómo se llegó a una solución y no solo el resultado.',
+  ],
+  equipo:
+    'Mi equipo, de 10 personas, hizo los desafíos prácticos: un microservicio en Spring Boot y una app de escritorio en Electron con un IDE en contenedores. El alumno programa en un entorno controlado, versiona con Git y recibe corrección automática; el docente revisa la evidencia del proceso. Ninguna señal sanciona por sí sola: la revisión siempre es humana.',
+  datos: [
+    { valor: '100+', texto: 'estudiantes en equipos' },
+    { valor: '10+', texto: 'microservicios' },
+    { valor: '181', texto: 'PRs míos integrados' },
+    { valor: '250+', texto: 'PRs de otros revisados' },
+  ],
+  aportes: [
+    {
+      titulo: 'Evidencia del proceso',
+      detalle: 'Fui el autor con más commits del módulo, en backend y frontend: ingesta de telemetría firmada, línea de tiempo de cada intento, similitud entre entregas y panel docente.',
+    },
+    {
+      titulo: 'App de escritorio',
+      detalle: 'Desarrollé la primera versión del agente que captura, firma y envía la telemetría, y trabajé en el asistente de IA del IDE.',
+    },
+    {
+      titulo: 'Corrección automática',
+      detalle: 'Rúbricas evaluadas con LLM, aprobación docente de los prompts, mínimos obligatorios y reevaluación de las entregas cuando se edita un desafío.',
+    },
+    {
+      titulo: 'IA responsable',
+      detalle: 'Trabajé en los cuatro niveles de asistencia (sin IA, tutor socrático, asistido y agente), integrando varios servicios, la app de escritorio y el front.',
+    },
+    {
+      titulo: 'Colaboración',
+      detalle: 'Integré PRs en 10 repositorios distintos y fui quien más commits aportó al backend de mi equipo.',
+    },
+  ],
+  stack: ['Java 21', 'Spring Boot 4', 'Angular 22', 'PostgreSQL', 'Kafka', 'Electron', 'TypeScript', 'Flyway', 'Docker', 'JUnit', 'Testcontainers', 'Vitest', 'GitHub Actions'],
+};
+
+export const STACK = [
+  { area: 'Backend', items: ['Java', 'Spring Boot', 'Spring Security', 'JPA / Hibernate', 'C#', '.NET'], fuertes: 2 },
+  { area: 'Frontend', items: ['Angular', 'TypeScript', 'JavaScript', 'HTML', 'CSS'], fuertes: 2 },
+  { area: 'Datos', items: ['PostgreSQL', 'SQL Server', 'MySQL', 'MongoDB'], fuertes: 1 },
+  { area: 'Herramientas', items: ['Docker', 'Git', 'GitHub Actions', 'Postman', 'Linux'], fuertes: 2 },
+];

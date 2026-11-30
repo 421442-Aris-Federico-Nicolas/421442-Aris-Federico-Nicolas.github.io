@@ -1,0 +1,146 @@
+@if (seccion(); as s) {
+  <div class="cabecera">
+    <span class="objeto">{{ s.objeto }}</span>
+    <button #botonCerrar type="button" class="cerrar" (click)="cerrar.emit()" aria-label="Cerrar y volver al cuarto">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+
+  <div #cuerpo class="cuerpo" role="region" [attr.aria-label]="s.nombre">
+    @switch (s.id) {
+      @case ('sobre') {
+        <div class="persona">
+          <div class="retrato" aria-hidden="true">
+            FA
+            @if (!sinFoto()) {
+              <img src="assets/foto.jpg" alt="" (error)="sinFoto.set(true)" />
+            }
+          </div>
+          <div>
+            <h2>{{ perfil.nombre }}</h2>
+            <p class="bajada">{{ perfil.rol }}</p>
+          </div>
+        </div>
+        <p class="disponible">Disponible: Córdoba (híbrido) o remoto</p>
+        <p>Construyo aplicaciones web de punta a punta con Java, Spring Boot, Angular y PostgreSQL.</p>
+        <p>Estudio la Tecnicatura en Programación en la UTN (me recibo en julio de 2027) y antes cursé 3 años de Ingeniería en Sistemas. Me gusta el backend bien pensado: que los datos sean consistentes y que las integraciones no fallen.</p>
+        <dl class="datos">
+          <div><dt>Ubicación</dt><dd>Córdoba, Argentina</dd></div>
+          <div><dt>Modalidad</dt><dd>Híbrido o remoto</dd></div>
+          <div><dt>Stack principal</dt><dd>Java, Spring, Angular</dd></div>
+          <div><dt>Idiomas</dt><dd>Español, inglés técnico</dd></div>
+        </dl>
+        <div class="botones">
+          <button type="button" class="boton principal" (click)="ir.emit('contacto')">Contactarme</button>
+          <button type="button" class="boton" (click)="ir.emit('pinatech')">Ver Pinatech</button>
+          <a class="boton" [href]="perfil.cv" download>Descargar CV</a>
+        </div>
+      }
+
+      @case ('pinatech') {
+        <span class="etiqueta verde">Lista para vender</span>
+        <h2>Pinatech</h2>
+        <p class="bajada">Tienda online de hardware con servicio técnico</p>
+        <a class="galeria" [href]="pinatech.sitio" target="_blank" rel="noopener" [style.aspect-ratio]="pinatech.galeria[foto()].proporcion">
+          <img [src]="pinatech.galeria[foto()].src" [alt]="pinatech.galeria[foto()].alt" />
+        </a>
+        <div class="miniaturas" aria-label="Imágenes de Pinatech">
+          @for (g of pinatech.galeria; track g.src; let i = $index) {
+            <button type="button" [attr.aria-pressed]="foto() === i" [attr.aria-label]="'Ver imagen ' + (i + 1)" (click)="foto.set(i)">
+              <img [src]="g.src" alt="" loading="lazy" />
+            </button>
+          }
+        </div>
+        @for (p of pinatech.intro; track p) { <p>{{ p }}</p> }
+        <h3>Qué tiene</h3>
+        <dl class="modulos">
+          @for (f of pinatech.funciones; track f.titulo) {
+            <div><dt>{{ f.titulo }}</dt><dd>{{ f.detalle }}</dd></div>
+          }
+        </dl>
+        <h3>Cómo está hecha</h3>
+        <ul class="decisiones">
+          @for (d of pinatech.decisiones; track d) { <li>{{ d }}</li> }
+        </ul>
+        <h3>Stack</h3>
+        <ul class="chips">
+          @for (t of pinatech.stack; track t; let i = $index) { <li [class.fuerte]="i < 3">{{ t }}</li> }
+        </ul>
+        <div class="botones">
+          <a class="boton principal" [href]="pinatech.sitio" target="_blank" rel="noopener">Visitar pinatech.com.ar</a>
+          <a class="boton" [href]="pinatech.codigo" target="_blank" rel="noopener">Ver el código</a>
+        </div>
+      }
+
+      @case ('aulaquest') {
+        <span class="etiqueta naranja">UTN FRC · {{ aulaquest.periodo }}</span>
+        <h2>AulaQuest</h2>
+        <p class="bajada">Plataforma gamificada para aprender programación</p>
+        <dl class="cifras">
+          @for (d of aulaquest.datos; track d.texto) {
+            <div><dt>{{ d.valor }}</dt><dd>{{ d.texto }}</dd></div>
+          }
+        </dl>
+        @for (p of aulaquest.intro; track p) { <p>{{ p }}</p> }
+        <h3>Lo que hizo mi equipo</h3>
+        <p>{{ aulaquest.equipo }}</p>
+        <h3>Mi aporte, como full stack</h3>
+        <dl class="modulos">
+          @for (a of aulaquest.aportes; track a.titulo) {
+            <div><dt>{{ a.titulo }}</dt><dd>{{ a.detalle }}</dd></div>
+          }
+        </dl>
+        <h3>Stack</h3>
+        <ul class="chips">
+          @for (t of aulaquest.stack; track t; let i = $index) { <li [class.fuerte]="i < 3">{{ t }}</li> }
+        </ul>
+        <div class="botones">
+          <a class="boton principal" [href]="aulaquest.sitio" target="_blank" rel="noopener">Ver AulaQuest</a>
+        </div>
+        <p class="nota">El código es privado de la cátedra, por eso no hay enlace al repositorio.</p>
+      }
+
+      @case ('stack') {
+        <h2>Lo que tiene adentro</h2>
+        <p class="bajada">Mi stack por área, empezando por lo que más uso</p>
+        <div class="grupos">
+          @for (g of stack; track g.area) {
+            <div class="grupo">
+              <h3>{{ g.area }}</h3>
+              <ul class="chips">
+                @for (t of g.items; track t; let i = $index) { <li [class.fuerte]="i < g.fuertes">{{ t }}</li> }
+              </ul>
+            </div>
+          }
+        </div>
+        <h3>Diseño de software</h3>
+        <p>UML, arquitectura por capas, principios SOLID y patrones de diseño.</p>
+      }
+
+      @case ('formacion') {
+        <h2>Formación</h2>
+        <p class="bajada">Universidad Tecnológica Nacional, Córdoba</p>
+        <ol class="linea-tiempo">
+          <li><span>3 años cursados</span><b>Ingeniería en Sistemas de Información</b><small>Análisis de requerimientos, UML y bases de datos.</small></li>
+          <li class="actual"><span>2025 a julio de 2027</span><b>Tecnicatura Universitaria en Programación</b><small>Con foco en desarrollo de software.</small></li>
+        </ol>
+        <h3>Idiomas</h3>
+        <p>Español nativo. Inglés intermedio técnico.</p>
+      }
+
+      @case ('contacto') {
+        <h2>Hablemos</h2>
+        <p class="bajada">¿Tenés una búsqueda abierta? Escribime y coordinamos una charla.</p>
+        <div class="botones">
+          <button type="button" class="boton principal" (click)="copiar()" aria-live="polite">{{ copiado() ? 'Email copiado' : 'Copiar email' }}</button>
+        </div>
+        <h3>También estoy en</h3>
+        <div class="redes">
+          <a [href]="perfil.linkedin" target="_blank" rel="noopener"><b>LinkedIn</b><span>federico-nicolas-aris</span></a>
+          <a [href]="perfil.github" target="_blank" rel="noopener"><b>GitHub</b><span>421442-Aris-Federico-Nicolas</span></a>
+          <a [href]="perfil.cv" download><b>CV</b><span>PDF, una página</span></a>
+        </div>
+      }
+    }
+  </div>
+}

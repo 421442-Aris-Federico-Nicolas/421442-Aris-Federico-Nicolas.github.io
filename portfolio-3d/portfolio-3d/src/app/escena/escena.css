@@ -1,0 +1,109 @@
+:host {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.lienzo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+.lienzo:active { cursor: grabbing; }
+
+.etiquetas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.etiqueta {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px 7px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(20, 22, 40, 0.86);
+  color: #F5F3FF;
+  font: 500 14px/1 var(--texto);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.25s, background-color 0.2s, border-color 0.2s, scale 0.2s;
+}
+.etiqueta::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 1px;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.4);
+}
+.punto {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--amarillo);
+}
+/* El latido solo anima transform y opacity: lo resuelve el compositor, sin repintar */
+.punto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--amarillo);
+  animation: latido 2.4s ease-out infinite;
+}
+.etiqueta:hover,
+.etiqueta.activa {
+  background: var(--amarillo);
+  color: #1B1530;
+  border-color: var(--amarillo);
+  scale: 1.06;
+}
+.etiqueta:hover .punto,
+.etiqueta.activa .punto { background: #1B1530; }
+.etiqueta:hover .punto::after,
+.etiqueta.activa .punto::after { display: none; }
+.etiqueta.atenuada { opacity: 0.35; }
+.etiqueta:focus-visible { outline: 2px solid var(--amarillo); outline-offset: 3px; }
+
+@keyframes latido {
+  0% { transform: scale(1); opacity: 0.6; }
+  70%, 100% { transform: scale(3); opacity: 0; }
+}
+
+.cargando {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  color: #C9C6E8;
+  font: 500 15px var(--texto);
+}
+.spinner {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.15);
+  border-top-color: var(--amarillo);
+  animation: girar 0.8s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .punto::after, .spinner { animation: none; }
+}
+@media (max-width: 640px) {
+  .etiqueta { font-size: 12.5px; padding: 6px 10px 6px 8px; gap: 6px; }
+}
+

@@ -1,0 +1,24 @@
+<canvas #lienzo class="lienzo" aria-label="Cuarto en 3D de Federico. Cada objeto abre una sección del portfolio."></canvas>
+
+<div class="etiquetas">
+  @for (s of secciones; track s.id) {
+    <button
+      #etiqueta
+      type="button"
+      class="etiqueta"
+      [class.activa]="seleccionado() === s.id || hover() === s.id"
+      [class.atenuada]="seleccionado() !== null && seleccionado() !== s.id"
+      (click)="elegir.emit(s.id)"
+      [attr.aria-label]="s.nombre + ': ' + s.objeto.toLowerCase()"
+    >
+      <span class="punto" aria-hidden="true"></span>{{ s.nombre }}
+    </button>
+  }
+</div>
+
+@if (cargando()) {
+  <div class="cargando" role="status">
+    <span class="spinner" aria-hidden="true"></span>
+    Armando el cuarto…
+  </div>
+}

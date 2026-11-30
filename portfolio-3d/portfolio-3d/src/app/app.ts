@@ -1,0 +1,75 @@
+import { Component, computed, signal } from '@angular/core';
+import { Escena } from './escena/escena';
+import { Panel } from './panel/panel';
+import { PERFIL, SECCIONES, SeccionId } from './datos/secciones';
+import type { Modo } from './escena/cuarto-escena';
+
+@Component({
+  selector: 'app-root',
+  imports: [Escena, Panel],
+  templateUrl: './app.html',
+  styleUrl: './app.css',
+  host: { '(window:resize)': 'medir()' },
+})
+export class App {
+  protected readonly perfil = PERFIL;
+  protected readonly secciones = SECCIONES;
+  protected readonly elegido = signal<SeccionId | null>(null);
+  protected readonly sinWebgl = signal(false);
+  protected readonly modo = signal<Modo>('afuera');
+  protected readonly fundido = signal(false);
+  protected readonly tactil = matchMedia('(pointer: coarse)').matches;
+  protected readonly ancho = signal(window.innerWidth);
+  protected readonly alto = signal(window.innerHeight);
+
+  /** Lo que tapa el panel, para que la cámara deje el objeto a la vista. */
+  protected readonly margen = computed(() => {
+    if (!this.elegido()) return { derecha: this.modo() === 'afuera' && this.ancho() > 1100 ? -260 : 0, abajo: 0 };
+    return this.ancho() > 760
+      ? { derecha: Math.min(440, this.ancho() - 32) + 32, abajo: 0 }
+      : { derecha: 0, abajo: Math.round(this.alto() * 0.64) + 8 };
+  });
+
+  /** Sección anterior y siguiente para las flechas grandes (sin nada abierto, arrancan por los extremos). */
+  protected readonly anterior = computed(() => this.vecina(-1));
+  protected readonly siguiente = computed(() => this.vecina(1));
+
+  private vecina(paso: number) {
+    const n = SECCIONES.length;
+    const i = SECCIONES.findIndex((s) => s.id === this.elegido());
+    if (i < 0) return paso > 0 ? SECCIONES[0] : SECCIONES[n - 1];
+    return SECCIONES[(i + paso + n) % n];
+  }
+
+  /** Centro vertical del área que queda libre del panel, para ubicar las flechas. */
+  protected readonly flechasArriba = computed(() => {
+    const libre = this.alto() - this.margen().abajo;
+    return Math.round(libre / 2);
+  });
+
+  protected medir(): void {
+    this.ancho.set(window.innerWidth);
+    this.alto.set(window.innerHeight);
+  }
+
+  protected abrir(id: SeccionId): void {
+    this.elegido.set(id);
+  }
+
+  protected cerrar(): void {
+    this.elegido.set(null);
+  }
+
+  /** Entra o sale del cuarto con un fundido corto, para que el cambio de cámara no sea brusco. */
+  protected cambiarModo(modo: Modo): void {
+    if (modo === this.modo() || this.fundido()) return;
+    const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.elegido.set(null);
+    if (reducido) { this.modo.set(modo); return; }
+    this.fundido.set(true);
+    setTimeout(() => {
+      this.modo.set(modo);
+      setTimeout(() => this.fundido.set(false), 80);
+    }, 320);
+  }
+}
