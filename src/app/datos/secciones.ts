@@ -20,10 +20,10 @@ export const SECCIONES: Seccion[] = [
 export const PERFIL = {
   nombre: 'Federico Aris',
   nombreCompleto: 'Federico Nicolás Aris',
-  rol: 'Desarrollador Full Stack Junior',
+  rol: 'Desarrollador Full Stack',
   ubicacion: 'Córdoba, Argentina',
   email: 'fedearis75@gmail.com',
-  github: 'https://github.com/421442-Aris-Federico-Nicolas',
+  github: 'https://github.com/Aris-Federico',
   linkedin: 'https://www.linkedin.com/in/federico-nicolas-aris-1001b6199/',
   cv: 'cv/Federico_Aris_CV.pdf',
 };
