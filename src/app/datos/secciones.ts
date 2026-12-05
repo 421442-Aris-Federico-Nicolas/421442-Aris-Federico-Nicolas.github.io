@@ -22,19 +22,29 @@ export const PERFIL = {
   nombreCompleto: 'Federico Nicolás Aris',
   rol: 'Desarrollador Full Stack',
   ubicacion: 'Córdoba, Argentina',
-  email: 'fedearis75@gmail.com',
   github: 'https://github.com/Aris-Federico',
   linkedin: 'https://www.linkedin.com/in/federico-nicolas-aris-1001b6199/',
   cv: 'cv/Federico_Aris_CV.pdf',
   disponible: 'Córdoba (híbrido) o remoto',
-  resumen: 'Construyo aplicaciones web de punta a punta con Java, Spring Boot, Angular y PostgreSQL.',
-  bio: 'Estudio la Tecnicatura en Programación en la UTN (me recibo en julio de 2027) y antes cursé 3 años de Ingeniería en Sistemas. Me gusta el backend bien pensado: que los datos sean consistentes y que las integraciones no fallen.',
-  datos: [
+  resumen:
+    'Desarrollo aplicaciones web completas, con Java y Spring Boot en el backend y Angular en el frontend. Mi proyecto principal es Pinatech, un e-commerce que diseñé, programé y mantengo en producción.',
+  bio: 'Estudio la Tecnicatura Universitaria en Programación en la UTN FRC, después de cursar tres años de Ingeniería en Sistemas. Me enfoco en el backend: modelos de datos consistentes, APIs seguras e integraciones confiables con servicios externos.',
+  datos: <{ titulo: string; valor: string; tecnologias?: string[] }[]>[
     { titulo: 'Ubicación', valor: 'Córdoba, Argentina' },
     { titulo: 'Modalidad', valor: 'Híbrido o remoto' },
-    { titulo: 'Stack principal', valor: 'Java, Spring, Angular' },
+    { titulo: 'Stack principal', valor: 'Java, Spring, Angular', tecnologias: ['Java', 'Spring Boot', 'Angular'] },
     { titulo: 'Idiomas', valor: 'Español, inglés B2' },
   ],
+};
+
+/**
+ * El formulario de contacto manda los mensajes con Web3Forms, así el email no aparece en la página.
+ * La clave de acceso se saca gratis en https://web3forms.com y es pública por diseño: solo sirve para
+ * enviar mensajes a la casilla con la que se creó.
+ */
+export const CONTACTO = {
+  servicio: 'https://api.web3forms.com/submit',
+  clave: '',
 };
 
 export const PINATECH = {
@@ -128,30 +138,12 @@ export const AULAQUEST = {
   stack: ['Java 21', 'Spring Boot 4', 'Angular 22', 'PostgreSQL', 'Kafka', 'Electron', 'TypeScript', 'Flyway', 'Docker', 'JUnit', 'Testcontainers', 'Vitest', 'GitHub Actions'],
 };
 
-/** Logos en public/assets/stack (Devicon, MIT; Spring Security y .NET de Simple Icons, CC0). */
-const t = (nombre: string, logo: string) => ({ nombre, logo: `assets/stack/${logo}.svg` });
-
+/** Los logos salen de datos/logos.ts según el nombre de cada tecnología. */
 export const STACK = [
-  {
-    area: 'Backend',
-    items: [t('Java', 'java'), t('Spring Boot', 'spring-boot'), t('Spring Security', 'spring-security'), t('JPA / Hibernate', 'hibernate'), t('C#', 'csharp'), t('.NET', 'dotnet')],
-    fuertes: 2,
-  },
-  {
-    area: 'Frontend',
-    items: [t('Angular', 'angular'), t('TypeScript', 'typescript'), t('JavaScript', 'javascript'), t('HTML', 'html'), t('CSS', 'css')],
-    fuertes: 2,
-  },
-  {
-    area: 'Datos',
-    items: [t('PostgreSQL', 'postgresql'), t('SQL Server', 'sql-server'), t('MySQL', 'mysql'), t('MongoDB', 'mongodb')],
-    fuertes: 1,
-  },
-  {
-    area: 'Herramientas',
-    items: [t('Docker', 'docker'), t('Git', 'git'), t('GitHub Actions', 'github-actions'), t('Postman', 'postman'), t('Linux', 'linux')],
-    fuertes: 2,
-  },
+  { area: 'Backend', items: ['Java', 'Spring Boot', 'Spring Security', 'JPA / Hibernate', 'C#', '.NET'], fuertes: 2 },
+  { area: 'Frontend', items: ['Angular', 'TypeScript', 'JavaScript', 'HTML', 'CSS'], fuertes: 2 },
+  { area: 'Datos', items: ['PostgreSQL', 'SQL Server', 'MySQL', 'MongoDB'], fuertes: 1 },
+  { area: 'Herramientas', items: ['Docker', 'Git', 'GitHub Actions', 'Postman', 'Linux'], fuertes: 2 },
 ];
 
 export const FORMACION = {
