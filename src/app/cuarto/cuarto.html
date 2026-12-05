@@ -1,43 +1,42 @@
 <main class="app" [class.con-panel]="elegido() !== null" [class.adentro]="modo() === 'adentro'">
   <app-escena [seleccionado]="elegido()" [modo]="modo()" [margen]="margen()" (elegir)="abrir($event)" (sinWebgl)="sinWebgl.set(true)" (caminar)="cerrar()" />
 
-  <button type="button" class="volver" (click)="salir.emit()" aria-label="Volver a la versión simple, sin 3D" title="Volver a la versión simple">
+  <button type="button" class="volver" (click)="salir.emit()" [attr.aria-label]="ui.cuarto.volver" [title]="ui.cuarto.volverCorto">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
   </button>
 
   <header class="intro">
     <h1>{{ perfil.nombre }}</h1>
-    <p class="rol">{{ perfil.rol }} · Java, Spring Boot y Angular</p>
-    <p class="disponible">Disponible: Córdoba o remoto</p>
+    <p class="rol">{{ perfil.rol }} · {{ ui.cuarto.rolExtra }}</p>
+    <p class="disponible">{{ ui.cuarto.disponible }}</p>
   </header>
 
-  <nav class="enlaces" aria-label="Enlaces">
+  <nav class="enlaces" [attr.aria-label]="ui.cuarto.enlaces">
     @if (modo() === 'adentro') {
-      <button type="button" class="salir" (click)="cambiarModo('afuera')">Ver desde afuera</button>
+      <button type="button" class="salir" (click)="cambiarModo('afuera')">{{ ui.cuarto.verDesdeAfuera }}</button>
     }
-    <a [href]="perfil.github" target="_blank" rel="noopener">GitHub</a>
-    <a [href]="perfil.linkedin" target="_blank" rel="noopener">LinkedIn</a>
-    <a class="cv" [href]="perfil.cv" download>Descargar CV</a>
+    <a [href]="enlaces.github" target="_blank" rel="noopener">GitHub</a>
+    <a [href]="enlaces.linkedin" target="_blank" rel="noopener">LinkedIn</a>
+    <a class="cv" [href]="enlaces.cv" download>{{ ui.general.descargarCv }}</a>
   </nav>
 
   @if (sinWebgl()) {
     <section class="sin-webgl">
-      <h2>Tu navegador no muestra 3D</h2>
-      <p>Igual podés recorrer todo desde acá abajo, o <button type="button" class="enlace" (click)="salir.emit()">ver la versión simple</button>.</p>
+      <h2>{{ ui.cuarto.sinWebglTitulo }}</h2>
+      <p>{{ ui.cuarto.sinWebglTexto }} <button type="button" class="enlace" (click)="salir.emit()">{{ ui.cuarto.verSimple }}</button>.</p>
     </section>
   }
 
   <footer class="pie">
     @if (modo() === 'afuera' && !sinWebgl()) {
-      <button type="button" class="entrar" (click)="cambiarModo('adentro')">Entrar al cuarto</button>
-      <p class="ayuda">Arrastrá para girar · tocá un objeto para abrirlo</p>
+      <button type="button" class="entrar" (click)="cambiarModo('adentro')">{{ ui.general.entrarAlCuarto }}</button>
+      <p class="ayuda">{{ ui.cuarto.ayudaAfuera }}</p>
     } @else if (modo() === 'adentro') {
       <p class="ayuda">
-        @if (tactil) { Arrastrá para mirar · tocá el piso para caminar hasta ahí · tocá un objeto para abrirlo }
-        @else { Arrastrá para mirar · WASD para caminar (Shift corre) · ← → o Q/E para girar · clic en el piso para ir }
+        {{ tactil ? ui.cuarto.ayudaTactil : ui.cuarto.ayudaTeclado }}
       </p>
     }
-    <nav class="secciones" aria-label="Secciones">
+    <nav class="secciones" [attr.aria-label]="ui.cuarto.secciones">
       @for (s of secciones; track s.id) {
         <button type="button" [attr.aria-pressed]="elegido() === s.id" (click)="abrir(s.id)">{{ s.nombre }}</button>
       }
@@ -45,11 +44,11 @@
   </footer>
 
   @if (!sinWebgl()) {
-    <button type="button" class="salto izq" [style.top.px]="flechasArriba()" (click)="abrir(anterior().id)" [attr.aria-label]="'Sección anterior: ' + anterior().nombre">
+    <button type="button" class="salto izq" [style.top.px]="flechasArriba()" (click)="abrir(anterior().id)" [attr.aria-label]="ui.cuarto.anterior + ': ' + anterior().nombre">
       <span class="circulo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></span>
       <span class="destino">{{ anterior().nombre }}</span>
     </button>
-    <button type="button" class="salto der" [style.top.px]="flechasArriba()" [style.right.px]="margen().derecha > 0 ? margen().derecha + 4 : null" (click)="abrir(siguiente().id)" [attr.aria-label]="'Sección siguiente: ' + siguiente().nombre">
+    <button type="button" class="salto der" [style.top.px]="flechasArriba()" [style.right.px]="margen().derecha > 0 ? margen().derecha + 4 : null" (click)="abrir(siguiente().id)" [attr.aria-label]="ui.cuarto.siguiente + ': ' + siguiente().nombre">
       <span class="destino">{{ siguiente().nombre }}</span>
       <span class="circulo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></span>
     </button>

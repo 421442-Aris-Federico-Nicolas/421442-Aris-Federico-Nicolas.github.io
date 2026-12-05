@@ -1,4 +1,4 @@
-<canvas #lienzo class="lienzo" aria-label="Cuarto en 3D de Federico. Cada objeto abre una sección del portfolio."></canvas>
+<canvas #lienzo class="lienzo" [attr.aria-label]="ui.cuarto.lienzo"></canvas>
 
 <div class="etiquetas">
   @for (s of secciones; track s.id) {
@@ -19,6 +19,6 @@
 @if (cargando()) {
   <div class="cargando" role="status">
     <span class="spinner" aria-hidden="true"></span>
-    Armando el cuarto…
+    {{ ui.general.cargandoCuarto }}
   </div>
 }

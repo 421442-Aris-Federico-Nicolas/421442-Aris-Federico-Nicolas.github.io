@@ -1,6 +1,6 @@
 # Portfolio de Federico Aris
 
-El sitio abre en una página de inicio liviana con toda la información (proyectos, stack, formación y contacto), pensada para leerla rápido. Desde ahí se puede entrar a la otra versión del portfolio, un cuarto en 3D: el monitor muestra Pinatech, el póster es AulaQuest, la PC es mi stack, la biblioteca es mi formación y el celular es para contactarme.
+El sitio abre en una página de inicio liviana con toda la información (proyectos, cómo trabajo, stack, formación y contacto), pensada para leerla rápido, en español o inglés y con tema claro u oscuro. Desde ahí se puede entrar a la otra versión del portfolio, un cuarto en 3D: el monitor muestra Pinatech, el póster es AulaQuest, la PC es mi stack, la biblioteca es mi formación y el celular es para contactarme.
 
 Se puede ver como maqueta desde afuera o **entrar y recorrerlo en primera persona**:
 
@@ -23,11 +23,13 @@ Se puede ver como maqueta desde afuera o **entrar y recorrerlo en primera person
 
 ```text
 src/app/
-├── datos/secciones.ts       # Todo el contenido del portfolio en un solo lugar
+├── datos/secciones.ts       # Todo el contenido en español (secciones.en.ts tiene el inglés)
+├── datos/preferencias.ts    # Idioma y tema elegidos, guardados entre visitas
 ├── escena/cuarto-escena.ts  # La escena 3D en Three.js, independiente de Angular
 ├── escena/escena.ts         # Componente que monta la escena y las etiquetas flotantes
 ├── panel/panel.ts           # Modal con el contenido de cada sección
 ├── inicio/inicio.ts         # Página de inicio, sin 3D
+├── inicio/movimiento.ts     # Aparición al hacer scroll, contadores y tarjetas que reaccionan al mouse
 ├── cuarto/cuarto.ts         # Vista del cuarto: escena, navegación y modal
 └── app.ts                   # Elige entre el inicio y el cuarto, que se carga diferido
 ```

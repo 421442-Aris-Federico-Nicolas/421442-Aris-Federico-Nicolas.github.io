@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, effect, input, output, signal, viewChild, viewChildren } from '@angular/core';
-import { SECCIONES, SeccionId } from '../datos/secciones';
+import { contenido } from '../datos/preferencias';
+import { SeccionId } from '../datos/secciones';
 import type { CuartoEscena, Etiqueta, Modo } from './cuarto-escena';
 
 @Component({
@@ -15,7 +16,8 @@ export class Escena implements AfterViewInit, OnDestroy {
   readonly sinWebgl = output<void>();
   readonly caminar = output<void>();
 
-  protected readonly secciones = SECCIONES;
+  protected get secciones() { return contenido().secciones; }
+  protected get ui() { return contenido().ui; }
   protected readonly cargando = signal(true);
   protected readonly hover = signal<SeccionId | null>(null);
 
