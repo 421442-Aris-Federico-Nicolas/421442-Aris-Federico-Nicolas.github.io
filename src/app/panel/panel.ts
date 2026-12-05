@@ -1,5 +1,5 @@
 import { Component, ElementRef, computed, effect, input, output, signal, viewChild } from '@angular/core';
-import { AULAQUEST, PERFIL, PINATECH, SECCIONES, STACK, Seccion, SeccionId } from '../datos/secciones';
+import { AULAQUEST, FORMACION, PERFIL, PINATECH, SECCIONES, STACK, Seccion, SeccionId } from '../datos/secciones';
 
 @Component({
   selector: 'app-panel',
@@ -25,6 +25,7 @@ export class Panel {
   protected readonly pinatech = PINATECH;
   protected readonly aulaquest = AULAQUEST;
   protected readonly stack = STACK;
+  protected readonly formacion = FORMACION;
   protected readonly foto = signal(0);
   protected readonly copiado = signal(false);
   protected readonly sinFoto = signal(false);

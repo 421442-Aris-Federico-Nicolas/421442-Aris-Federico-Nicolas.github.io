@@ -183,6 +183,36 @@ p { margin: 0 0 12px; line-height: 1.6; }
 .grupo { border: 1px solid #ECE8E0; border-radius: 14px; padding: 14px 16px; }
 .grupo h3 { margin: 0 0 10px; color: #17151F; font-size: 15px; }
 
+/* Formación: recorrido con lo que dejó cada carrera */
+.recorrido { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.recorrido > li { position: relative; border: 1px solid #ECE8E0; border-radius: 16px; padding: 16px 18px 18px; display: grid; gap: 6px; }
+.recorrido > li.actual { border-color: #F2B620; box-shadow: inset 4px 0 0 #F2B620; }
+.recorrido b { font: 700 19px/1.25 var(--titulos); }
+.recorrido p { margin: 0 0 6px; color: #4E485C; font-size: 15px; }
+.periodo { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; color: #7A7488; }
+.periodo em { font-style: normal; font-weight: 600; font-size: 12px; padding: 2px 9px; border-radius: 999px; background: #FDF0CC; color: #7A5300; }
+.periodo em.cerrada { background: #F3F0EA; color: #6A6478; }
+.hito {
+  display: grid;
+  gap: 3px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #F3F0EA;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.hito:hover { background: #ECE7DD; }
+.hito span { font-size: 12.5px; color: #7A7488; }
+.hito b { font: 600 15.5px var(--texto); }
+.hito small { font-size: 14px; color: #4E485C; line-height: 1.5; }
+.hito i { font-style: normal; font-weight: 600; font-size: 13.5px; margin-top: 4px; }
+.por-mi-cuenta { border: 1px dashed #D6D0C4; border-radius: 16px; padding: 16px 18px; display: grid; gap: 10px; justify-items: start; }
+.por-mi-cuenta p { margin: 0; color: #4E485C; }
+
 .linea-tiempo { list-style: none; margin: 8px 0 0; padding: 0; border-left: 2px solid #E3DED4; }
 .linea-tiempo li { position: relative; padding: 0 0 22px 22px; display: grid; gap: 2px; }
 .linea-tiempo li::before { content: ""; position: absolute; left: -7px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: #FBFAF7; border: 2px solid #9A93A8; }

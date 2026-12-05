@@ -80,6 +80,8 @@ export class Escena implements AfterViewInit, OnDestroy {
       if (!el) return;
       el.style.transform = `translate(${Math.round(e.x)}px, ${Math.round(e.y)}px) translate(-50%, -100%)`;
       el.style.opacity = e.visible ? '' : '0';
+      // Una etiqueta oculta (fuera de cuadro o tapada) tampoco se puede tocar ni enfocar con Tab
+      el.style.visibility = e.visible ? '' : 'hidden';
     });
   }
 

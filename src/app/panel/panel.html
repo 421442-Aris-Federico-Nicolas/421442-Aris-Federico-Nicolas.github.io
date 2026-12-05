@@ -32,7 +32,7 @@
           <div><dt>Ubicación</dt><dd>Córdoba, Argentina</dd></div>
           <div><dt>Modalidad</dt><dd>Híbrido o remoto</dd></div>
           <div><dt>Stack principal</dt><dd>Java, Spring, Angular</dd></div>
-          <div><dt>Idiomas</dt><dd>Español, inglés técnico</dd></div>
+          <div><dt>Idiomas</dt><dd>Español, inglés B2</dd></div>
         </dl>
         <div class="botones">
           <button type="button" class="boton principal" (click)="ir.emit('contacto')">Contactarme</button>
@@ -122,14 +122,55 @@
       }
 
       @case ('formacion') {
+        <span class="etiqueta naranja">UTN Facultad Regional Córdoba</span>
         <h2>Formación</h2>
-        <p class="bajada">Universidad Tecnológica Nacional, Córdoba</p>
-        <ol class="linea-tiempo">
-          <li><span>3 años cursados</span><b>Ingeniería en Sistemas de Información</b><small>Análisis de requerimientos, UML y bases de datos.</small></li>
-          <li class="actual"><span>2025 a julio de 2027</span><b>Tecnicatura Universitaria en Programación</b><small>Con foco en desarrollo de software.</small></li>
+        <p class="bajada">Dos carreras de sistemas en la UTN y un proyecto propio en producción</p>
+        <dl class="cifras">
+          @for (d of formacion.datos; track d.texto) {
+            <div><dt>{{ d.valor }}</dt><dd>{{ d.texto }}</dd></div>
+          }
+        </dl>
+
+        <h3>Recorrido</h3>
+        <ol class="recorrido">
+          @for (c of formacion.carreras; track c.titulo) {
+            <li [class.actual]="c.actual">
+              <div class="periodo">
+                <span>{{ c.periodo }}</span>
+                @if (c.actual) { <em>En curso</em> } @else { <em class="cerrada">{{ c.estado }}</em> }
+              </div>
+              <b>{{ c.titulo }}</b>
+              <p>{{ c.detalle }}</p>
+              <ul class="chips">
+                @for (t of c.temas; track t) { <li>{{ t }}</li> }
+              </ul>
+              @if (c.hito; as h) {
+                <button type="button" class="hito" (click)="ir.emit('aulaquest')">
+                  <span>{{ h.periodo }}</span>
+                  <b>{{ h.titulo }}</b>
+                  <small>{{ h.detalle }}</small>
+                  <i aria-hidden="true">Ver proyecto ›</i>
+                </button>
+              }
+            </li>
+          }
         </ol>
+
+        <h3>Lo que aprendí por mi cuenta</h3>
+        <div class="por-mi-cuenta">
+          <p>{{ formacion.autodidacta }}</p>
+          <ul class="chips">
+            @for (t of formacion.autodidactaTemas; track t) { <li>{{ t }}</li> }
+          </ul>
+          <button type="button" class="boton" (click)="ir.emit('pinatech')">Ver Pinatech</button>
+        </div>
+
         <h3>Idiomas</h3>
-        <p>Español nativo. Inglés intermedio técnico.</p>
+        <dl class="datos">
+          @for (i of formacion.idiomas; track i.nombre) {
+            <div><dt>{{ i.nombre }}</dt><dd>{{ i.nivel }}</dd></div>
+          }
+        </dl>
       }
 
       @case ('contacto') {

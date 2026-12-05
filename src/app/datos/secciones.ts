@@ -125,3 +125,43 @@ export const STACK = [
   { area: 'Datos', items: ['PostgreSQL', 'SQL Server', 'MySQL', 'MongoDB'], fuertes: 1 },
   { area: 'Herramientas', items: ['Docker', 'Git', 'GitHub Actions', 'Postman', 'Linux'], fuertes: 2 },
 ];
+
+export const FORMACION = {
+  datos: [
+    { valor: '2', texto: 'carreras en la UTN FRC' },
+    { valor: '3', texto: 'años de Ingeniería cursados' },
+    { valor: '2027', texto: 'egreso previsto' },
+    { valor: 'B2', texto: 'nivel de inglés' },
+  ],
+  carreras: [
+    {
+      titulo: 'Tecnicatura Universitaria en Programación',
+      periodo: 'Mar. 2025 – jul. 2027 (previsto)',
+      actual: true,
+      estado: 'En curso',
+      detalle: 'Una carrera enfocada en desarrollar software: programación, diseño de bases de datos, estadística y trabajo en equipo con metodologías de desarrollo.',
+      temas: ['Programación orientada a objetos', 'Programación en capas', 'Bases de datos y SQL', 'Modelos estadísticos'],
+      hito: {
+        periodo: 'Sep. – nov. 2026',
+        titulo: 'Trabajo Práctico Integrador: AulaQuest',
+        detalle: 'Plataforma gamificada hecha por más de 100 estudiantes con microservicios. Trabajé como full stack en el equipo de desafíos prácticos.',
+      },
+    },
+    {
+      titulo: 'Ingeniería en Sistemas de Información',
+      periodo: '2022 – 2024',
+      actual: false,
+      estado: '3 años cursados',
+      detalle: 'Me dio la base de análisis y diseño: relevar requerimientos, modelar sistemas con UML y diseñar bases de datos antes de escribir código.',
+      temas: ['Análisis de requerimientos', 'UML', 'Diseño de bases de datos', 'Metodologías ágiles'],
+      hito: null,
+    },
+  ],
+  autodidacta:
+    'Lo que la facultad no cubre lo aprendo construyendo. Con Pinatech, mi e-commerce en producción, aprendí seguridad, integraciones con servicios de terceros y a desplegar y operar una aplicación real.',
+  autodidactaTemas: ['Spring Security y JWT', 'Integración con Mercado Pago', 'Docker', 'CI con GitHub Actions', 'Trabajo con agentes de IA'],
+  idiomas: [
+    { nombre: 'Español', nivel: 'Nativo' },
+    { nombre: 'Inglés', nivel: 'B2' },
+  ],
+};

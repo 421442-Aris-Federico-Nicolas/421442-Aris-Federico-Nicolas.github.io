@@ -34,7 +34,7 @@
   font: 500 14px/1 var(--texto);
   white-space: nowrap;
   cursor: pointer;
-  transition: opacity 0.25s, background-color 0.2s, border-color 0.2s, scale 0.2s;
+  transition: opacity 0.25s, visibility 0.25s, background-color 0.2s, border-color 0.2s, scale 0.2s;
 }
 .etiqueta::after {
   content: "";
@@ -52,14 +52,18 @@
   border-radius: 50%;
   background: var(--amarillo);
 }
-/* El latido solo anima transform y opacity: lo resuelve el compositor, sin repintar */
+/*
+ * El latido avisa que las etiquetas se tocan y después se apaga: una animación infinita obliga a la
+ * placa de video a componer la pantalla 60 veces por segundo aunque nada más cambie.
+ */
 .punto::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 50%;
   background: var(--amarillo);
-  animation: latido 2.4s ease-out infinite;
+  opacity: 0;
+  animation: latido 2.4s ease-out 3;
 }
 .etiqueta:hover,
 .etiqueta.activa {

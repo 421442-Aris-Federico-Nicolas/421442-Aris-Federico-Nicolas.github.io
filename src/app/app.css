@@ -2,7 +2,8 @@
   --ancho-modal: min(760px, calc(100vw - 200px));
   position: relative;
   height: 100dvh;
-  overflow: hidden;
+  /* clip y no hidden: con hidden, enfocar una etiqueta que quedó fuera de pantalla desplazaba todo */
+  overflow: clip;
 }
 
 .intro {
@@ -168,8 +169,8 @@
   position: absolute;
   inset: 0;
   z-index: 4;
-  background: rgba(10, 9, 24, 0.55);
-  backdrop-filter: blur(3px);
+  /* Sin desenfoque: sobre el canvas 3D es caro de componer */
+  background: rgba(10, 9, 24, 0.62);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s ease;

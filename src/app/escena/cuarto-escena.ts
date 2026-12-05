@@ -117,12 +117,22 @@ export class CuartoEscena {
   private elegido: SeccionId | null = null;
   private arrastre = { activo: false, movido: false, x: 0, azimut: 0 };
   private frame = 0;
+  private destruido = false;
+  /** Falta un último cuadro exacto (resolución completa y etiquetas tapadas) después de moverse. */
+  private pendienteFinal = false;
+  private hoverAgendado = false;
   private readonly observador: ResizeObserver;
   private readonly observadorVisible: IntersectionObserver;
   private readonly materiales = new Map<string, THREE.Material>();
   private readonly movil = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   /** Hay que volver a dibujar en el próximo cuadro. */
-  private sucio = true;
+  /** Hay que volver a dibujar: al marcarlo se agenda un cuadro si el bucle estaba dormido. */
+  private _sucio = true;
+  private get sucio(): boolean { return this._sucio; }
+  private set sucio(v: boolean) {
+    this._sucio = v;
+    if (v) this.agendar();
+  }
   private ultimoRender = 0;
   private enPantalla = true;
   private ultimaActividad = performance.now();
@@ -185,7 +195,7 @@ export class CuartoEscena {
     window.addEventListener('keydown', this.alTeclaAbajo);
     window.addEventListener('keyup', this.alTeclaArriba);
     window.addEventListener('blur', this.alPerderFoco);
-    this.frame = requestAnimationFrame(this.bucle);
+    this.agendar();
     if (location.search.includes('debug')) (window as unknown as Record<string, unknown>)['__cuarto'] = { info: () => this.renderer.info, render: () => this.ultimoRender };
   }
 
@@ -248,6 +258,7 @@ export class CuartoEscena {
   }
 
   destruir(): void {
+    this.destruido = true;
     cancelAnimationFrame(this.frame);
     this.observador.disconnect();
     this.observadorVisible.disconnect();
@@ -270,6 +281,11 @@ export class CuartoEscena {
   private despertar(): void {
     this.ultimaActividad = performance.now();
     this.sucio = true;
+  }
+
+  /** Pide un cuadro solo si no hay uno pedido: con todo quieto el bucle duerme y no despierta al procesador. */
+  private agendar(): void {
+    if (!this.frame && !this.destruido) this.frame = requestAnimationFrame(this.bucle);
   }
 
   /* ---------------- Luces ---------------- */
@@ -1021,15 +1037,22 @@ export class CuartoEscena {
         }
         return;
       }
-      const toque = this.tocado();
-      const id = toque.id;
-      this.mostrarMarca(this.modo === 'adentro' && !id ? toque.punto : null);
-      if (id !== this.hover) {
-        this.hover = id;
-        c.style.cursor = id ? 'pointer' : 'grab';
-        this.resaltar(id);
-        this.op.alPasar(id);
-      }
+      // El rayo para saber qué hay bajo el mouse se tira como mucho una vez por cuadro
+      if (this.hoverAgendado) return;
+      this.hoverAgendado = true;
+      requestAnimationFrame(() => {
+        this.hoverAgendado = false;
+        if (this.mirar.activo && this.mirar.movido) return;
+        const toque = this.tocado();
+        const id = toque.id;
+        this.mostrarMarca(this.modo === 'adentro' && !id ? toque.punto : null);
+        if (id !== this.hover) {
+          this.hover = id;
+          c.style.cursor = id ? 'pointer' : 'grab';
+          this.resaltar(id);
+          this.op.alPasar(id);
+        }
+      });
     });
     c.addEventListener('pointerup', (e) => {
       const fueClick = this.modo === 'adentro' ? this.mirar.activo && !this.mirar.movido : this.arrastre.activo && !this.arrastre.movido;
@@ -1296,15 +1319,16 @@ export class CuartoEscena {
    * Mientras la cámara se mueve dibuja a menor resolución y, al frenar, hace un último cuadro nítido.
    */
   private bucle = (ahora: number): void => {
-    this.frame = requestAnimationFrame(this.bucle);
+    this.frame = 0;
+    // Fuera de pantalla no dibujamos; al volver, los observadores marcan sucio y el bucle se reanuda
     if (!this.enPantalla || document.hidden) return;
 
     const margenMoviendose = Math.abs(this.margen.derecha - this.margenActual.derecha) > 0.5 || Math.abs(this.margen.abajo - this.margenActual.abajo) > 0.5;
     const moviendo = !!this.transicion || !!this.caminata || this.teclas.size > 0 || this.personaMoviendose || (this.arrastre.activo && this.arrastre.movido) || (this.mirar.activo && this.mirar.movido) || margenMoviendose;
     if (!this.sucio && !moviendo) {
-      // Terminó el movimiento: un cuadro final a resolución completa
-      if (this.dprActual !== this.dprAlto) { this.cambiarResolucion(this.dprAlto); this.sucio = true; }
-      else return;
+      // Terminó el movimiento: un cuadro final a resolución completa y con las etiquetas exactas
+      if (!this.pendienteFinal && this.dprActual === this.dprAlto) { this.ultimoRender = 0; return; }
+      this.cambiarResolucion(this.dprAlto);
     }
     // Adentro la imagen borrosa al caminar se nota mucho: solo bajamos la resolución si la máquina no da abasto
     if (moviendo) this.cambiarResolucion(this.calidadBaja ? 0.6 : this.modo === 'adentro' ? this.dprAlto : Math.min(this.dprAlto, 0.85));
@@ -1342,6 +1366,9 @@ export class CuartoEscena {
     this.aplicarCamara();
     this.renderer.render(this.scene, this.camara);
     this.emitirEtiquetas(!moviendo);
+    this.pendienteFinal = moviendo;
+    // Seguimos solo mientras haya movimiento; si no, el próximo arranque cuenta el tiempo desde cero
+    if (moviendo) this.agendar(); else this.ultimoRender = 0;
   };
 
   private cambiarResolucion(dpr: number): void {
