@@ -25,14 +25,13 @@
             <p class="bajada">{{ perfil.rol }}</p>
           </div>
         </div>
-        <p class="disponible">Disponible: Córdoba (híbrido) o remoto</p>
-        <p>Construyo aplicaciones web de punta a punta con Java, Spring Boot, Angular y PostgreSQL.</p>
-        <p>Estudio la Tecnicatura en Programación en la UTN (me recibo en julio de 2027) y antes cursé 3 años de Ingeniería en Sistemas. Me gusta el backend bien pensado: que los datos sean consistentes y que las integraciones no fallen.</p>
+        <p class="disponible">Disponible: {{ perfil.disponible }}</p>
+        <p>{{ perfil.resumen }}</p>
+        <p>{{ perfil.bio }}</p>
         <dl class="datos">
-          <div><dt>Ubicación</dt><dd>Córdoba, Argentina</dd></div>
-          <div><dt>Modalidad</dt><dd>Híbrido o remoto</dd></div>
-          <div><dt>Stack principal</dt><dd>Java, Spring, Angular</dd></div>
-          <div><dt>Idiomas</dt><dd>Español, inglés B2</dd></div>
+          @for (d of perfil.datos; track d.titulo) {
+            <div><dt>{{ d.titulo }}</dt><dd>{{ d.valor }}</dd></div>
+          }
         </dl>
         <div class="botones">
           <button type="button" class="boton principal" (click)="ir.emit('contacto')">Contactarme</button>
@@ -68,7 +67,7 @@
         </ul>
         <h3>Stack</h3>
         <ul class="chips">
-          @for (t of pinatech.stack; track t; let i = $index) { <li [class.fuerte]="i < 3">{{ t }}</li> }
+          @for (t of pinatech.stack; track t; let i = $index) { <li [class.fuerte]="i < 3" [class.con-logo]="t | logo">@if (t | logo; as l) {<span class="logo"><img [src]="l" alt="" width="16" height="16" loading="lazy" decoding="async" /></span>}{{ t }}</li> }
         </ul>
         <div class="botones">
           <a class="boton principal" [href]="pinatech.sitio" target="_blank" rel="noopener">Visitar pinatech.com.ar</a>
@@ -96,7 +95,7 @@
         </dl>
         <h3>Stack</h3>
         <ul class="chips">
-          @for (t of aulaquest.stack; track t; let i = $index) { <li [class.fuerte]="i < 3">{{ t }}</li> }
+          @for (t of aulaquest.stack; track t; let i = $index) { <li [class.fuerte]="i < 3" [class.con-logo]="t | logo">@if (t | logo; as l) {<span class="logo"><img [src]="l" alt="" width="16" height="16" loading="lazy" decoding="async" /></span>}{{ t }}</li> }
         </ul>
         <div class="botones">
           <a class="boton principal" [href]="aulaquest.sitio" target="_blank" rel="noopener">Ver AulaQuest</a>
@@ -111,9 +110,9 @@
           @for (g of stack; track g.area) {
             <div class="grupo">
               <h3>{{ g.area }}</h3>
-              <ul class="chips con-logo">
-                @for (t of g.items; track t.nombre; let i = $index) {
-                  <li [class.fuerte]="i < g.fuertes"><span class="logo"><img [src]="t.logo" alt="" width="18" height="18" loading="lazy" decoding="async"></span>{{ t.nombre }}</li>
+              <ul class="chips grande">
+                @for (t of g.items; track t; let i = $index) {
+                  <li [class.fuerte]="i < g.fuertes" [class.con-logo]="t | logo">@if (t | logo; as l) {<span class="logo"><img [src]="l" alt="" width="16" height="16" loading="lazy" decoding="async" /></span>}{{ t }}</li>
                 }
               </ul>
             </div>
@@ -162,7 +161,7 @@
         <div class="por-mi-cuenta">
           <p>{{ formacion.autodidacta }}</p>
           <ul class="chips">
-            @for (t of formacion.autodidactaTemas; track t) { <li>{{ t }}</li> }
+            @for (t of formacion.autodidactaTemas; track t) { <li [class.con-logo]="t | logo">@if (t | logo; as l) {<span class="logo"><img [src]="l" alt="" width="16" height="16" loading="lazy" decoding="async" /></span>}{{ t }}</li> }
           </ul>
           <button type="button" class="boton" (click)="ir.emit('pinatech')">Ver Pinatech</button>
         </div>
@@ -177,15 +176,13 @@
 
       @case ('contacto') {
         <h2>Hablemos</h2>
-        <p class="bajada">¿Tenés una búsqueda abierta? Escribime y coordinamos una charla.</p>
-        <div class="botones">
-          <button type="button" class="boton principal" (click)="copiar()" aria-live="polite">{{ copiado() ? 'Email copiado' : 'Copiar email' }}</button>
-        </div>
+        <p class="bajada">¿Tenés una búsqueda abierta? Dejame un mensaje y coordinamos una charla.</p>
+        <app-formulario-contacto prefijo="cuarto" />
         <h3>También estoy en</h3>
         <div class="redes">
-          <a [href]="perfil.linkedin" target="_blank" rel="noopener"><b>LinkedIn</b><span>federico-nicolas-aris</span></a>
-          <a [href]="perfil.github" target="_blank" rel="noopener"><b>GitHub</b><span>Aris-Federico</span></a>
-          <a [href]="perfil.cv" download><b>CV</b><span>PDF, una página</span></a>
+          <a [href]="perfil.linkedin" target="_blank" rel="noopener"><img src="assets/stack/linkedin.svg" alt="" width="20" height="20" loading="lazy" /><b>LinkedIn</b><span>federico-nicolas-aris</span></a>
+          <a [href]="perfil.github" target="_blank" rel="noopener"><img src="assets/stack/github.svg" alt="" width="20" height="20" loading="lazy" /><b>GitHub</b><span>Aris-Federico</span></a>
+          <a [href]="perfil.cv" download><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6" fill="none" stroke="#1B1530" stroke-width="1.8" stroke-linejoin="round" /></svg><b>CV</b><span>PDF, una página</span></a>
         </div>
       }
     }

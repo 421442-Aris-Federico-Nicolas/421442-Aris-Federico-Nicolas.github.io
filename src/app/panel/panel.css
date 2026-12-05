@@ -179,11 +179,14 @@ p { margin: 0 0 12px; line-height: 1.6; }
 .chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .chips li { font-size: 14px; padding: 5px 11px; border-radius: 999px; background: #F3F0EA; }
 .chips li.fuerte { background: #1B1530; color: #fff; }
-.chips.con-logo { gap: 8px; }
-.chips.con-logo li { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; }
-.chips.con-logo .logo { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px #E6E1D8; flex: none; }
-.chips.con-logo .fuerte .logo { box-shadow: none; }
-.chips.con-logo img { width: 17px; height: 17px; display: block; }
+.chips li.con-logo { display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px 3px 3px; }
+.chips .logo { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px #E6E1D8; flex: none; }
+.chips .fuerte .logo { box-shadow: none; }
+.chips .logo img { width: 16px; height: 16px; display: block; }
+.chips.grande { gap: 8px; }
+.chips.grande li.con-logo { gap: 8px; padding: 4px 12px 4px 4px; }
+.chips.grande .logo { width: 26px; height: 26px; }
+.chips.grande .logo img { width: 17px; height: 17px; }
 .grupos { display: grid; gap: 10px; }
 .grupo { border: 1px solid #ECE8E0; border-radius: 14px; padding: 14px 16px; }
 .grupo h3 { margin: 0 0 10px; color: #17151F; font-size: 15px; }
@@ -227,9 +230,10 @@ p { margin: 0 0 12px; line-height: 1.6; }
 
 .correo { font: 700 clamp(22px, 2.4vw, 27px) var(--titulos); overflow-wrap: anywhere; margin: 4px 0 0; }
 .redes { display: grid; gap: 8px; }
-.redes a { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 13px 15px; border-radius: 12px; border: 1px solid #ECE8E0; text-decoration: none; color: inherit; }
+.redes a { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 13px 15px; border-radius: 12px; border: 1px solid #ECE8E0; text-decoration: none; color: inherit; }
 .redes a:hover { border-color: #17151F; }
-.redes span { color: #7A7488; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.redes span { color: #7A7488; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; justify-self: end; }
+.redes img, .redes svg { width: 20px; height: 20px; display: block; }
 
 @media (max-width: 760px) {
   :host {

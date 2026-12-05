@@ -1,6 +1,10 @@
 <main class="app" [class.con-panel]="elegido() !== null" [class.adentro]="modo() === 'adentro'">
   <app-escena [seleccionado]="elegido()" [modo]="modo()" [margen]="margen()" (elegir)="abrir($event)" (sinWebgl)="sinWebgl.set(true)" (caminar)="cerrar()" />
 
+  <button type="button" class="volver" (click)="salir.emit()" aria-label="Volver a la versión simple, sin 3D" title="Volver a la versión simple">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+  </button>
+
   <header class="intro">
     <h1>{{ perfil.nombre }}</h1>
     <p class="rol">{{ perfil.rol }} · Java, Spring Boot y Angular</p>
@@ -19,7 +23,7 @@
   @if (sinWebgl()) {
     <section class="sin-webgl">
       <h2>Tu navegador no muestra 3D</h2>
-      <p>Igual podés recorrer todo desde acá abajo.</p>
+      <p>Igual podés recorrer todo desde acá abajo, o <button type="button" class="enlace" (click)="salir.emit()">ver la versión simple</button>.</p>
     </section>
   }
 
