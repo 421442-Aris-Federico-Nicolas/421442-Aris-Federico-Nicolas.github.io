@@ -1,6 +1,10 @@
 @if (seccion(); as s) {
   <div class="cabecera">
     <span class="objeto">{{ s.objeto }}</span>
+    <div class="vecinas">
+      <button type="button" (click)="ir.emit(anterior().id)" [attr.aria-label]="'Sección anterior: ' + anterior().nombre">‹ {{ anterior().nombre }}</button>
+      <button type="button" (click)="ir.emit(siguiente().id)" [attr.aria-label]="'Sección siguiente: ' + siguiente().nombre">{{ siguiente().nombre }} ›</button>
+    </div>
     <button #botonCerrar type="button" class="cerrar" (click)="cerrar.emit()" aria-label="Cerrar y volver al cuarto">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
@@ -137,7 +141,7 @@
         <h3>También estoy en</h3>
         <div class="redes">
           <a [href]="perfil.linkedin" target="_blank" rel="noopener"><b>LinkedIn</b><span>federico-nicolas-aris</span></a>
-          <a [href]="perfil.github" target="_blank" rel="noopener"><b>GitHub</b><span>421442-Aris-Federico-Nicolas</span></a>
+          <a [href]="perfil.github" target="_blank" rel="noopener"><b>GitHub</b><span>Aris-Federico</span></a>
           <a [href]="perfil.cv" download><b>CV</b><span>PDF, una página</span></a>
         </div>
       }

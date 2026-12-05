@@ -30,7 +30,7 @@ export const PERFIL = {
 
 export const PINATECH = {
   sitio: 'https://pinatech.com.ar',
-  codigo: 'https://github.com/421442-Aris-Federico-Nicolas/Pinatech',
+  codigo: 'https://github.com/Aris-Federico/Pinatech',
   intro: [
     'Pinatech es una tienda online de hardware y servicio técnico de Córdoba. Vende componentes y periféricos con envío a todo el país, y recibe equipos para reparar.',
     'La diseñé y programé solo, de punta a punta: el modelo de datos, la API, el frontend, las integraciones de pago y envío y el despliegue. Ya está en producción en pinatech.com.ar.',

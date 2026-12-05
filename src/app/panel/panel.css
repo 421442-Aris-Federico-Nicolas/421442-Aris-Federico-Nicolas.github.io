@@ -1,33 +1,68 @@
 :host {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  bottom: 16px;
-  width: min(440px, calc(100% - 32px));
+  left: 50%;
+  top: 50%;
+  width: var(--ancho-modal, min(760px, calc(100vw - 200px)));
+  max-height: min(860px, calc(100dvh - 64px));
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   background: #FBFAF7;
   color: #17151F;
-  border-radius: 20px;
-  box-shadow: 0 30px 60px rgba(8, 6, 24, 0.45);
+  border-radius: 22px;
+  box-shadow: 0 40px 90px rgba(8, 6, 24, 0.55);
   overflow: hidden;
-  transform: translateX(calc(100% + 32px));
+  opacity: 0;
+  transform: translate(-50%, -48%) scale(0.97);
   visibility: hidden;
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.45s;
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.35s;
   z-index: 5;
 }
 :host(.abierto) {
-  transform: none;
+  opacity: 1;
+  transform: translate(-50%, -50%);
   visibility: visible;
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :host, :host(.abierto) { transition: opacity 0.15s linear, visibility 0s; transform: translate(-50%, -50%); }
+}
+/* En celular el modal sube desde abajo y ocupa casi toda la pantalla */
+@media (max-width: 760px) {
+  :host {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    max-height: 88dvh;
+    border-radius: 22px 22px 0 0;
+    transform: translateY(100%);
+  }
+  :host(.abierto) { transform: none; }
 }
 
 .cabecera {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 16px 10px 24px;
+  gap: 8px;
+  padding: 14px 16px 10px 28px;
   border-bottom: 1px solid #ECE8E0;
+}
+.vecinas { display: none; gap: 6px; }
+@media (max-width: 760px) {
+  .cabecera { padding-left: 20px; }
+  .vecinas { display: flex; }
+}
+.vecinas button {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #E3DED4;
+  background: #fff;
+  font: 500 13.5px var(--texto);
+  color: #17151F;
+  cursor: pointer;
 }
 .objeto { font: 500 13px var(--texto); color: #7A7488; flex: 1; }
 .cerrar {
@@ -43,7 +78,13 @@
 .cerrar svg { width: 18px; height: 18px; stroke: #17151F; stroke-width: 2; stroke-linecap: round; fill: none; }
 .cerrar:hover { background: #F2EEE6; }
 
-.cuerpo { overflow: auto; padding: 22px 24px 30px; overscroll-behavior: contain; }
+.cuerpo { overflow: auto; padding: 26px 36px 36px; overscroll-behavior: contain; }
+.cuerpo > :first-child { margin-top: 0; }
+/* El contenido no se estira de más en el modal ancho: líneas cómodas de leer */
+.cuerpo p, .cuerpo .bajada { max-width: 68ch; }
+@media (max-width: 760px) {
+  .cuerpo { padding: 20px 20px 32px; }
+}
 
 h2 { font: 700 clamp(30px, 3vw, 38px)/1.04 var(--titulos); letter-spacing: -0.02em; margin: 0 0 6px; }
 h3 { font: 600 13.5px var(--texto); color: #7A7488; margin: 24px 0 10px; }
@@ -127,7 +168,7 @@ p { margin: 0 0 12px; line-height: 1.6; }
 .cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 18px; }
 .cifras div { border: 1px solid #ECE8E0; border-radius: 12px; padding: 10px 8px 11px; min-width: 0; }
 .cifras dt { font: 700 24px/1 var(--titulos); letter-spacing: -0.02em; }
-.cifras dd { margin: 5px 0 0; font-size: 12px; overflow-wrap: anywhere; line-height: 1.3; color: #6A6478; }
+.cifras dd { margin: 5px 0 0; font-size: 12px; hyphens: auto; -webkit-hyphens: auto; line-height: 1.3; color: #6A6478; }
 @media (max-width: 420px) { .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .nota { margin: 12px 0 0; font-size: 13.5px; color: #7A7488; }
 

@@ -51,7 +51,13 @@ export type Modo = 'afuera' | 'adentro';
 
 /** Altura de los ojos en primera persona (el escritorio está a 2 unidades). */
 const OJOS = 4.1;
+/** Velocidad de los recorridos automáticos (clic en el piso o en un objeto). */
 const VELOCIDAD = 4.2;
+/** Caminando y corriendo con el teclado, en unidades por segundo. */
+const PASO = 3.1;
+const CARRERA = 5.2;
+/** Giro con las flechas o Q/E, en radianes por segundo. */
+const GIRO = 2.1;
 const LIMITE = 4.55;
 /** Muebles con los que no se puede chocar: [xMin, xMax, zMin, zMax]. */
 const OBSTACULOS: [number, number, number, number][] = [
@@ -132,8 +138,15 @@ export class CuartoEscena {
   private readonly yo: PoseAdentro = poseMirando(ENTRADA[0], ENTRADA[1]);
   private caminata: { desde: PoseAdentro; hasta: PoseAdentro; inicio: number; duracion: number } | null = null;
   private readonly teclas = new Set<string>();
-  private readonly inicioTecla = new Map<string, number>();
+  private correr = false;
   private mirar = { activo: false, movido: false, x: 0, y: 0, yaw: 0, pitch: 0 };
+  /** Hacia dónde quiere mirar la persona: la cámara la sigue con suavidad. */
+  private readonly mira = { yaw: 0, pitch: 0 };
+  /** Velocidad en el piso (x, z), con aceleración y frenado. */
+  private readonly vel = new THREE.Vector2();
+  private pasos = 0;
+  private balanceo = 0;
+  private marca: THREE.Mesh | null = null;
   private readonly piso = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly op: OpcionesEscena) {
@@ -160,6 +173,7 @@ export class CuartoEscena {
     this.armarLuces();
     this.armarCuarto();
     this.unirEstaticos();
+    this.armarMarca();
 
     this.observador = new ResizeObserver(() => this.redimensionar());
     this.observador.observe(canvas.parentElement ?? canvas);
@@ -185,7 +199,13 @@ export class CuartoEscena {
     this.transicion = null;
     this.caminata = null;
     this.teclas.clear();
-    if (modo === 'adentro') Object.assign(this.yo, poseMirando(ENTRADA[0], ENTRADA[1]));
+    this.vel.set(0, 0);
+    this.balanceo = 0;
+    if (this.marca) this.marca.visible = false;
+    if (modo === 'adentro') {
+      Object.assign(this.yo, poseMirando(ENTRADA[0], ENTRADA[1]));
+      this.seguirMirada();
+    }
     this.canvas.style.cursor = modo === 'adentro' ? 'grab' : 'grab';
     this.redimensionar();
     this.despertar();
@@ -193,6 +213,7 @@ export class CuartoEscena {
 
   enfocar(id: SeccionId | null): void {
     this.elegido = id;
+    if (id) { this.teclas.clear(); this.vel.set(0, 0); if (this.marca) this.marca.visible = false; }
     if (this.modo === 'adentro') {
       if (id) {
         const [pos, mira] = VISTAS_ADENTRO[id];
@@ -820,37 +841,79 @@ export class CuartoEscena {
       ctx.fillRect(0, 0, 612, 828);
       ctx.fillStyle = 'rgba(255,255,255,.08)';
       for (let x = 0; x < 612; x += 34) for (let y = 0; y < 828; y += 34) ctx.fillRect(x, y, 3, 3);
-      ctx.fillStyle = '#FFC93C';
-      ctx.font = '600 30px "Geist", sans-serif';
-      ctx.fillText('UTN · Tecnicatura en Programación', 48, 80);
+      const amarillo = '#FFC93C', tinta = '#1B1340';
+      ctx.fillStyle = amarillo;
+      ctx.font = '600 28px "Geist", sans-serif';
+      ctx.fillText('UTN FRC · Trabajo Práctico Integrador', 48, 78);
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 104px "Bricolage Grotesque", sans-serif';
-      ctx.fillText('Aula', 44, 230);
-      ctx.fillText('Quest', 44, 330);
-      // Barra de experiencia
-      ctx.fillStyle = 'rgba(255,255,255,.2)';
-      ctx.fillRect(48, 380, 516, 30);
-      ctx.fillStyle = '#FFC93C';
-      ctx.fillRect(48, 380, 360, 30);
-      ctx.fillStyle = '#1B1340';
+      ctx.font = '800 100px "Bricolage Grotesque", sans-serif';
+      ctx.fillText('Aula', 44, 205);
+      ctx.fillText('Quest', 44, 300);
+
+      // Sello de proyecto terminado, como el cartel de nivel superado
+      ctx.save();
+      ctx.translate(462, 200);
+      ctx.rotate(-0.2);
+      ctx.strokeStyle = amarillo;
+      ctx.font = '800 28px "Bricolage Grotesque", sans-serif';
+      const medio = Math.max(150, ctx.measureText('Completado').width + 44) / 2;
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.roundRect(-medio, -46, medio * 2, 92, 14); ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-medio + 10, -36, medio * 2 - 20, 72, 9); ctx.stroke();
+      ctx.fillStyle = amarillo;
+      ctx.textAlign = 'center';
+      ctx.fillText('Completado', 0, 2);
+      ctx.font = '600 17px "Geist", sans-serif';
+      ctx.fillText('nov. 2026', 0, 26);
+      ctx.restore();
+
+      // Barra de experiencia llena
+      ctx.fillStyle = amarillo;
+      ctx.beginPath(); ctx.roundRect(48, 340, 516, 40, 20); ctx.fill();
+      ctx.fillStyle = tinta;
       ctx.font = '700 20px "Geist", sans-serif';
-      ctx.fillText('XP', 60, 402);
-      // Trofeo
-      ctx.fillStyle = '#FFC93C';
+      ctx.fillText('XP · Nivel final superado', 68, 367);
+      ctx.textAlign = 'right';
+      ctx.fillText('100%', 544, 367);
+      ctx.textAlign = 'left';
+
+      // Trofeo con tilde
+      const cx = 306;
+      ctx.fillStyle = amarillo;
       ctx.beginPath();
-      ctx.moveTo(226, 470); ctx.lineTo(386, 470); ctx.lineTo(372, 560);
-      ctx.quadraticCurveTo(306, 620, 240, 560); ctx.closePath(); ctx.fill();
-      ctx.fillRect(292, 600, 28, 50);
-      ctx.fillRect(250, 646, 112, 22);
-      ctx.lineWidth = 14; ctx.strokeStyle = '#FFC93C';
-      ctx.beginPath(); ctx.arc(226, 512, 36, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
-      ctx.beginPath(); ctx.arc(386, 512, 36, Math.PI * 1.5, Math.PI * 0.5); ctx.stroke();
+      ctx.moveTo(cx - 74, 418); ctx.lineTo(cx + 74, 418); ctx.lineTo(cx + 62, 500);
+      ctx.quadraticCurveTo(cx, 556, cx - 62, 500); ctx.closePath(); ctx.fill();
+      ctx.fillRect(cx - 13, 540, 26, 40);
+      ctx.beginPath(); ctx.roundRect(cx - 52, 576, 104, 20, 4); ctx.fill();
+      ctx.lineWidth = 13; ctx.strokeStyle = amarillo;
+      ctx.beginPath(); ctx.arc(cx - 74, 456, 32, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 74, 456, 32, Math.PI * 1.5, Math.PI * 0.5); ctx.stroke();
+      ctx.strokeStyle = tinta; ctx.lineWidth = 11; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(cx - 28, 466); ctx.lineTo(cx - 6, 488); ctx.lineTo(cx + 32, 448); ctx.stroke();
+
+      // Lo que se logró, en tres cifras
+      ctx.fillStyle = 'rgba(255,255,255,.22)';
+      ctx.fillRect(48, 612, 516, 2);
+      const cifras: [string, string][] = [['100+', 'estudiantes'], ['10+', 'microservicios'], ['181', 'PRs míos']];
+      cifras.forEach(([valor, texto], i) => {
+        const x = 48 + i * 180;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 46px "Bricolage Grotesque", sans-serif';
+        ctx.fillText(valor, x, 664);
+        ctx.fillStyle = 'rgba(255,255,255,.78)';
+        ctx.font = '500 21px "Geist", sans-serif';
+        ctx.fillText(texto, x, 692);
+      });
+
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '600 34px "Geist", sans-serif';
-      ctx.fillText('Desafíos Prácticos', 48, 740);
-      ctx.fillStyle = 'rgba(255,255,255,.75)';
-      ctx.font = '400 24px "Geist", sans-serif';
-      ctx.fillText('Aprender programando, nivel por nivel', 48, 782);
+      ctx.font = '600 28px "Geist", sans-serif';
+      ctx.fillText('Desafíos Prácticos', 48, 748);
+      ctx.fillStyle = 'rgba(255,255,255,.78)';
+      ctx.font = '400 22px "Geist", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('sep. – nov. 2026', 564, 748);
+      ctx.textAlign = 'left';
     });
   }
 
@@ -929,7 +992,7 @@ export class CuartoEscena {
     c.addEventListener('pointerdown', (e) => {
       this.despertar();
       this.arrastre = { activo: true, movido: false, x: e.clientX, azimut: this.vista.azimut };
-      this.mirar = { activo: true, movido: false, x: e.clientX, y: e.clientY, yaw: this.yo.yaw, pitch: this.yo.pitch };
+      this.mirar = { activo: true, movido: false, x: e.clientX, y: e.clientY, yaw: this.mira.yaw, pitch: this.mira.pitch };
       c.setPointerCapture(e.pointerId);
     });
     c.addEventListener('pointermove', (e) => {
@@ -940,8 +1003,9 @@ export class CuartoEscena {
         if (Math.hypot(dx, dy) > 4) this.mirar.movido = true;
         if (this.mirar.movido) {
           this.caminata = null;
-          this.yo.yaw = this.mirar.yaw - dx * 0.0042;
-          this.yo.pitch = THREE.MathUtils.clamp(this.mirar.pitch + dy * 0.0042, -0.8, 0.55);
+          this.mira.yaw = this.mirar.yaw - dx * 0.0042;
+          this.mira.pitch = THREE.MathUtils.clamp(this.mirar.pitch + dy * 0.0042, -0.8, 0.55);
+          if (this.marca) this.marca.visible = false;
           this.sucio = true;
           c.style.cursor = 'grabbing';
         }
@@ -957,7 +1021,9 @@ export class CuartoEscena {
         }
         return;
       }
-      const id = this.tocado().id;
+      const toque = this.tocado();
+      const id = toque.id;
+      this.mostrarMarca(this.modo === 'adentro' && !id ? toque.punto : null);
       if (id !== this.hover) {
         this.hover = id;
         c.style.cursor = id ? 'pointer' : 'grab';
@@ -978,12 +1044,25 @@ export class CuartoEscena {
       if (this.modo === 'adentro' && punto) { this.op.alCaminar(); this.caminarA(punto.x, punto.z); }
     });
     c.addEventListener('pointerleave', () => {
+      this.mostrarMarca(null);
       if (this.hover) { this.hover = null; this.resaltar(null); this.op.alPasar(null); }
     });
+    // La ruedita avanza o retrocede, como dar unos pasos
+    c.addEventListener('wheel', (e) => {
+      if (this.modo !== 'adentro' || this.elegido) return;
+      e.preventDefault();
+      this.caminata = null;
+      const impulso = THREE.MathUtils.clamp(-e.deltaY * 0.012, -2.4, 2.4);
+      this.vel.x += Math.sin(this.yo.yaw) * impulso;
+      this.vel.y += -Math.cos(this.yo.yaw) * impulso;
+      this.despertar();
+    }, { passive: false });
   }
 
   private readonly alTeclaAbajo = (e: KeyboardEvent): void => {
-    if (this.modo !== 'adentro' || e.altKey || e.ctrlKey || e.metaKey) return;
+    this.correr = e.shiftKey;
+    // Con una sección abierta, las flechas son para leer el contenido, no para caminar
+    if (this.modo !== 'adentro' || this.elegido || e.altKey || e.ctrlKey || e.metaKey) return;
     const destino = e.target as HTMLElement | null;
     // Solo ignoramos el teclado dentro del panel o de un campo de texto: un botón con foco no lo bloquea
     if (destino?.closest('input, textarea, select, [contenteditable]')) return;
@@ -991,43 +1070,57 @@ export class CuartoEscena {
     if (!k) return;
     e.preventDefault();
     (document.activeElement as HTMLElement | null)?.blur?.();
-    if (!this.teclas.has(k)) this.inicioTecla.set(k, performance.now());
+    if (!this.teclas.has(k) && this.caminata) this.seguirMirada();
     this.teclas.add(k);
     this.caminata = null;
-    this.op.alCaminar();
+    this.mostrarMarca(null);
+    if (k !== 'girarIzq' && k !== 'girarDer') this.op.alCaminar();
     this.despertar();
   };
 
   private readonly alTeclaArriba = (e: KeyboardEvent): void => {
+    this.correr = e.shiftKey;
     const k = this.tecla(e);
-    if (!k || !this.teclas.has(k)) return;
-    this.teclas.delete(k);
-    // Un toque corto da un paso, para que no haga falta mantener la tecla
-    const inicio = this.inicioTecla.get(k) ?? 0;
-    if (this.modo === 'adentro' && performance.now() - inicio < 180 && !this.teclas.size) this.paso(k);
+    if (k) this.teclas.delete(k);
   };
 
-  private paso(k: string): void {
-    const fx = Math.sin(this.yo.yaw), fz = -Math.cos(this.yo.yaw);
-    const [dx, dz] = k === 'adelante' ? [fx, fz] : k === 'atras' ? [-fx, -fz] : k === 'derecha' ? [-fz, fx] : [fz, -fx];
-    const p = this.yo.pos;
-    let x = p.x, z = p.z;
-    for (let i = 1; i <= 10; i++) {
-      const nx = p.x + dx * 0.11 * i, nz = p.z + dz * 0.11 * i;
-      if (!libre(nx, nz)) break;
-      x = nx; z = nz;
-    }
-    if (x === p.x && z === p.z) return;
-    const dist = Math.hypot(x - p.x, z - p.z);
-    this.caminata = { desde: { pos: p.clone(), yaw: this.yo.yaw, pitch: this.yo.pitch }, hasta: { pos: new THREE.Vector3(x, OJOS, z), yaw: this.yo.yaw, pitch: this.yo.pitch }, inicio: performance.now(), duracion: this.op.reducido ? 1 : 120 + dist * 220 };
-    this.despertar();
+  private readonly alPerderFoco = (): void => { this.teclas.clear(); this.correr = false; };
+
+  /** WASD camina y se mueve de costado; las flechas laterales y Q/E giran la vista. */
+  private tecla(e: KeyboardEvent): string | null {
+    const mapa: Record<string, string> = {
+      KeyW: 'adelante', ArrowUp: 'adelante', KeyS: 'atras', ArrowDown: 'atras',
+      KeyA: 'izquierda', KeyD: 'derecha',
+      ArrowLeft: 'girarIzq', KeyQ: 'girarIzq', ArrowRight: 'girarDer', KeyE: 'girarDer',
+    };
+    return mapa[e.code] ?? null;
   }
 
-  private readonly alPerderFoco = (): void => { this.teclas.clear(); };
+  /** La mirada deseada pasa a ser la actual (después de un recorrido automático). */
+  private seguirMirada(): void {
+    this.mira.yaw = this.yo.yaw;
+    this.mira.pitch = this.yo.pitch;
+  }
 
-  private tecla(e: KeyboardEvent): string | null {
-    const mapa: Record<string, string> = { KeyW: 'adelante', ArrowUp: 'adelante', KeyS: 'atras', ArrowDown: 'atras', KeyA: 'izquierda', ArrowLeft: 'izquierda', KeyD: 'derecha', ArrowRight: 'derecha' };
-    return mapa[e.code] ?? null;
+  /** Anillo en el piso que muestra a dónde vas a caminar si hacés clic. */
+  private armarMarca(): void {
+    const anillo = new THREE.Mesh(
+      new THREE.RingGeometry(0.2, 0.3, 40),
+      new THREE.MeshBasicMaterial({ color: PALETA.amarillo, transparent: true, opacity: 0.85, depthWrite: false }),
+    );
+    anillo.rotation.x = -Math.PI / 2;
+    anillo.renderOrder = 2;
+    anillo.layers.set(1);
+    anillo.visible = false;
+    this.scene.add(anillo);
+    this.marca = anillo;
+  }
+
+  private mostrarMarca(punto: THREE.Vector3 | null): void {
+    if (!this.marca) return;
+    const ok = !!punto && !this.elegido && libre(punto.x, punto.z);
+    if (ok) this.marca.position.set(punto!.x, 0.03, punto!.z);
+    if (ok !== this.marca.visible || ok) { this.marca.visible = ok; this.sucio = true; }
   }
 
   private caminarA(x: number, z: number): void {
@@ -1046,6 +1139,7 @@ export class CuartoEscena {
     // Giramos hacia donde vamos y volvemos a mirar al frente
     const dx = tx - desde.x, dz = tz - desde.z;
     const yaw = Math.hypot(dx, dz) > 0.3 ? Math.atan2(dx, -dz) : this.yo.yaw;
+    this.mostrarMarca(new THREE.Vector3(tx, 0, tz));
     this.caminarHacia({ pos: new THREE.Vector3(tx, OJOS, tz), yaw, pitch: -0.12 });
   }
 
@@ -1055,27 +1149,60 @@ export class CuartoEscena {
     let dy = destino.yaw - desde.yaw;
     dy = Math.atan2(Math.sin(dy), Math.cos(dy));
     const hasta = { ...destino, yaw: desde.yaw + dy };
+    this.vel.set(0, 0);
     const dist = desde.pos.distanceTo(hasta.pos);
     const duracion = this.op.reducido ? 1 : THREE.MathUtils.clamp(dist / VELOCIDAD * 1000, 500, 1600);
     this.caminata = { desde, hasta, inicio: performance.now(), duracion };
     this.despertar();
   }
 
-  /** Mueve a la persona con el teclado, deslizando contra los muebles. */
-  private moverConTeclado(dt: number): void {
-    if (!this.teclas.size) return;
-    const adelante = (this.teclas.has('adelante') ? 1 : 0) - (this.teclas.has('atras') ? 1 : 0);
-    const costado = (this.teclas.has('derecha') ? 1 : 0) - (this.teclas.has('izquierda') ? 1 : 0);
-    const fx = Math.sin(this.yo.yaw), fz = -Math.cos(this.yo.yaw);
-    let mx = fx * adelante + -fz * costado, mz = fz * adelante + fx * costado;
-    const largo = Math.hypot(mx, mz) || 1;
-    mx = mx / largo * VELOCIDAD * dt;
-    mz = mz / largo * VELOCIDAD * dt;
+  /**
+   * Primera persona: acelera y frena en vez de arrancar y parar en seco, desliza contra los
+   * muebles, gira con el teclado y la cámara sigue a la mirada con un poco de inercia.
+   */
+  private moverPersona(dt: number): void {
+    if (this.caminata) { this.seguirMirada(); this.balanceo *= 0.8; return; }
+    const t = this.teclas;
+    const giro = (t.has('girarDer') ? 1 : 0) - (t.has('girarIzq') ? 1 : 0);
+    if (giro) this.mira.yaw += giro * GIRO * dt;
+
+    const adelante = (t.has('adelante') ? 1 : 0) - (t.has('atras') ? 1 : 0);
+    const costado = (t.has('derecha') ? 1 : 0) - (t.has('izquierda') ? 1 : 0);
+    const fx = Math.sin(this.mira.yaw), fz = -Math.cos(this.mira.yaw);
+    let dx = fx * adelante - fz * costado, dz = fz * adelante + fx * costado;
+    const largo = Math.hypot(dx, dz);
+    if (largo) { dx /= largo; dz /= largo; }
+    const maxima = this.correr ? CARRERA : PASO;
+    const k = 1 - Math.exp(-dt * (largo ? 9 : 7));
+    this.vel.x += (dx * maxima - this.vel.x) * k;
+    this.vel.y += (dz * maxima - this.vel.y) * k;
+    if (!largo && this.vel.lengthSq() < 0.0004) this.vel.set(0, 0);
+
     const p = this.yo.pos;
-    if (libre(p.x + mx, p.z)) p.x += mx;
-    if (libre(p.x, p.z + mz)) p.z += mz;
-    // Al caminar, la mirada vuelve de a poco al frente
-    this.yo.pitch += (-0.1 - this.yo.pitch) * Math.min(1, dt * 2.5);
+    const mx = this.vel.x * dt, mz = this.vel.y * dt;
+    if (libre(p.x + mx, p.z)) p.x += mx; else this.vel.x = 0;
+    if (libre(p.x, p.z + mz)) p.z += mz; else this.vel.y = 0;
+    // Al caminar, la mirada vuelve de a poco a la altura de los ojos y la altura al nivel normal
+    if (largo) {
+      this.mira.pitch += (-0.08 - this.mira.pitch) * Math.min(1, dt * 1.6);
+      p.y += (OJOS - p.y) * Math.min(1, dt * 3);
+    }
+
+    const rapidez = this.vel.length();
+    this.pasos += dt * rapidez * 2.4;
+    const objetivo = this.op.reducido ? 0 : Math.sin(this.pasos * 2) * 0.028 * Math.min(1, rapidez / PASO);
+    this.balanceo += (objetivo - this.balanceo) * Math.min(1, dt * 12);
+
+    const s = this.op.reducido ? 1 : 1 - Math.exp(-dt * 16);
+    this.yo.yaw += (this.mira.yaw - this.yo.yaw) * s;
+    this.yo.pitch += (this.mira.pitch - this.yo.pitch) * s;
+  }
+
+  /** Todavía hay movimiento de la persona por terminar (inercia, giro o balanceo). */
+  private get personaMoviendose(): boolean {
+    if (this.modo !== 'adentro') return false;
+    return this.vel.lengthSq() > 0.0004 || Math.abs(this.mira.yaw - this.yo.yaw) > 0.0005
+      || Math.abs(this.mira.pitch - this.yo.pitch) > 0.0005 || Math.abs(this.balanceo) > 0.001;
   }
 
   private actualizarPuntero(e: PointerEvent): void {
@@ -1139,7 +1266,8 @@ export class CuartoEscena {
       else c.clearViewOffset();
       const { pos, yaw, pitch } = this.yo;
       c.position.copy(pos);
-      c.lookAt(pos.x + Math.sin(yaw) * Math.cos(pitch), pos.y + Math.sin(pitch), pos.z - Math.cos(yaw) * Math.cos(pitch));
+      c.position.y += this.balanceo;
+      c.lookAt(c.position.x + Math.sin(yaw) * Math.cos(pitch), c.position.y + Math.sin(pitch), c.position.z - Math.cos(yaw) * Math.cos(pitch));
       c.updateProjectionMatrix();
       return;
     }
@@ -1172,13 +1300,14 @@ export class CuartoEscena {
     if (!this.enPantalla || document.hidden) return;
 
     const margenMoviendose = Math.abs(this.margen.derecha - this.margenActual.derecha) > 0.5 || Math.abs(this.margen.abajo - this.margenActual.abajo) > 0.5;
-    const moviendo = !!this.transicion || !!this.caminata || this.teclas.size > 0 || (this.arrastre.activo && this.arrastre.movido) || (this.mirar.activo && this.mirar.movido) || margenMoviendose;
+    const moviendo = !!this.transicion || !!this.caminata || this.teclas.size > 0 || this.personaMoviendose || (this.arrastre.activo && this.arrastre.movido) || (this.mirar.activo && this.mirar.movido) || margenMoviendose;
     if (!this.sucio && !moviendo) {
       // Terminó el movimiento: un cuadro final a resolución completa
       if (this.dprActual !== this.dprAlto) { this.cambiarResolucion(this.dprAlto); this.sucio = true; }
       else return;
     }
-    if (moviendo) this.cambiarResolucion(this.calidadBaja ? 0.6 : Math.min(this.dprAlto, 0.85));
+    // Adentro la imagen borrosa al caminar se nota mucho: solo bajamos la resolución si la máquina no da abasto
+    if (moviendo) this.cambiarResolucion(this.calidadBaja ? 0.6 : this.modo === 'adentro' ? this.dprAlto : Math.min(this.dprAlto, 0.85));
 
     const dt = this.ultimoRender ? Math.min((ahora - this.ultimoRender) / 1000, 0.1) : 0.016;
     if (moviendo && this.ultimoRender) this.medir(ahora - this.ultimoRender);
@@ -1201,9 +1330,9 @@ export class CuartoEscena {
       this.yo.pos.lerpVectors(desde.pos, hasta.pos, e);
       this.yo.yaw = THREE.MathUtils.lerp(desde.yaw, hasta.yaw, e);
       this.yo.pitch = THREE.MathUtils.lerp(desde.pitch, hasta.pitch, e);
-      if (k >= 1) this.caminata = null;
+      if (k >= 1) { this.caminata = null; this.seguirMirada(); }
     }
-    if (this.modo === 'adentro') this.moverConTeclado(dt);
+    if (this.modo === 'adentro') this.moverPersona(dt);
     const suave = this.op.reducido ? 1 : 1 - Math.pow(0.002, dt);
     this.margenActual.derecha += (this.margen.derecha - this.margenActual.derecha) * suave;
     this.margenActual.abajo += (this.margen.abajo - this.margenActual.abajo) * suave;

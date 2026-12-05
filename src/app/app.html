@@ -29,8 +29,8 @@
       <p class="ayuda">Arrastrá para girar · tocá un objeto para abrirlo</p>
     } @else if (modo() === 'adentro') {
       <p class="ayuda">
-        @if (tactil) { Arrastrá para mirar · tocá el piso para caminar · usá las flechas para cambiar de sección }
-        @else { Arrastrá para mirar · caminá con WASD o haciendo clic en el piso · usá las flechas para cambiar de sección }
+        @if (tactil) { Arrastrá para mirar · tocá el piso para caminar hasta ahí · tocá un objeto para abrirlo }
+        @else { Arrastrá para mirar · WASD para caminar (Shift corre) · ← → o Q/E para girar · clic en el piso para ir }
       </p>
     }
     <nav class="secciones" aria-label="Secciones">
@@ -53,5 +53,6 @@
 
   <div class="fundido" [class.activo]="fundido()" aria-hidden="true"></div>
 
-  <app-panel [id]="elegido()" (cerrar)="cerrar()" (ir)="abrir($event)" />
+  <div class="velo" [class.activo]="elegido() !== null" (click)="cerrar()" aria-hidden="true"></div>
+  <app-panel [id]="elegido()" [anterior]="anterior()" [siguiente]="siguiente()" (cerrar)="cerrar()" (ir)="abrir($event)" />
 </main>

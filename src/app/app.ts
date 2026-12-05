@@ -22,12 +22,13 @@ export class App {
   protected readonly ancho = signal(window.innerWidth);
   protected readonly alto = signal(window.innerHeight);
 
-  /** Lo que tapa el panel, para que la cámara deje el objeto a la vista. */
+  /**
+   * Cuánto correr el centro de la cámara. Con el modal abierto en escritorio el objeto queda centrado
+   * detrás del velo; en celular el modal sube desde abajo, así que el objeto se ve arriba.
+   */
   protected readonly margen = computed(() => {
     if (!this.elegido()) return { derecha: this.modo() === 'afuera' && this.ancho() > 1100 ? -260 : 0, abajo: 0 };
-    return this.ancho() > 760
-      ? { derecha: Math.min(440, this.ancho() - 32) + 32, abajo: 0 }
-      : { derecha: 0, abajo: Math.round(this.alto() * 0.64) + 8 };
+    return this.ancho() > 760 ? { derecha: 0, abajo: 0 } : { derecha: 0, abajo: Math.round(this.alto() * 0.62) };
   });
 
   /** Sección anterior y siguiente para las flechas grandes (sin nada abierto, arrancan por los extremos). */
