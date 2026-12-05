@@ -44,7 +44,7 @@ export const PERFIL = {
  */
 export const CONTACTO = {
   servicio: 'https://api.web3forms.com/submit',
-  clave: '',
+  clave: '4d43ab08-b055-4f4a-942c-6fefe9aff76d',
 };
 
 export const PINATECH = {
