@@ -1,0 +1,64 @@
+:host {
+  --campo: #fff;
+  --borde: #DDD7CC;
+  --etiqueta: #4E485C;
+  --texto-campo: #17151F;
+  --boton: #1B1530;
+  --boton-texto: #fff;
+  display: block;
+}
+:host(.oscuro) {
+  --campo: rgba(255, 255, 255, 0.06);
+  --borde: rgba(255, 255, 255, 0.18);
+  --etiqueta: #C9C6E8;
+  --texto-campo: #fff;
+  --boton: #F2B620;
+  --boton-texto: #1B1530;
+}
+
+form { display: grid; gap: 14px; }
+.fila { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+label { display: grid; gap: 6px; font-size: 14px; font-weight: 500; color: var(--etiqueta); }
+.opcional { font-weight: 400; opacity: 0.75; }
+input, textarea {
+  width: 100%;
+  font: 15.5px/1.45 var(--texto);
+  color: var(--texto-campo);
+  background: var(--campo);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 11px 13px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+textarea { resize: vertical; min-height: 120px; }
+input:focus, textarea:focus { outline: none; border-color: #F2B620; box-shadow: 0 0 0 3px rgba(242, 182, 32, 0.25); }
+input:user-invalid, textarea:user-invalid { border-color: #E0533D; }
+::placeholder { color: var(--etiqueta); opacity: 0.6; }
+.trampa { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+.enviar, .secundario {
+  justify-self: start;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 22px;
+  font: 700 15px var(--texto);
+  background: var(--boton);
+  color: var(--boton-texto);
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+.enviar:hover, .secundario:hover { filter: brightness(1.1); }
+.enviar:disabled { opacity: 0.7; cursor: progress; }
+
+.error { margin: 0; padding: 11px 14px; border-radius: 12px; background: rgba(224, 83, 61, 0.12); color: var(--texto-campo); font-size: 14.5px; }
+.error a { color: inherit; font-weight: 600; margin-left: 4px; }
+:host(:not(.oscuro)) .error { color: #8E2A1A; }
+
+.enviado { display: grid; gap: 6px; justify-items: start; padding: 20px; border-radius: 16px; background: rgba(31, 203, 126, 0.12); color: var(--texto-campo); }
+.enviado b { font: 700 19px var(--titulos); }
+.enviado p { margin: 0 0 8px; color: var(--etiqueta); }
+
+@media (max-width: 640px) {
+  .fila { grid-template-columns: minmax(0, 1fr); }
+  .enviar { justify-self: stretch; }
+}

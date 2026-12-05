@@ -1,76 +1,85 @@
-import { Component, computed, signal } from '@angular/core';
-import { Escena } from './escena/escena';
-import { Panel } from './panel/panel';
-import { PERFIL, SECCIONES, SeccionId } from './datos/secciones';
-import type { Modo } from './escena/cuarto-escena';
+import { Component, signal } from '@angular/core';
+import { Cuarto } from './cuarto/cuarto';
+import { Inicio } from './inicio/inicio';
 
+type Vista = 'inicio' | 'cuarto';
+
+/** El cuarto vive en #cuarto, así se puede compartir el link directo y el botón atrás del navegador vuelve al inicio. */
+const HASH_CUARTO = '#cuarto';
+const vistaActual = (): Vista => (location.hash === HASH_CUARTO ? 'cuarto' : 'inicio');
+
+/**
+ * Arranca en la página de inicio, que es liviana y tiene toda la información.
+ * El cuarto (Three.js y la escena) se descarga recién cuando alguien pide verlo.
+ */
 @Component({
   selector: 'app-root',
-  imports: [Escena, Panel],
-  templateUrl: './app.html',
-  styleUrl: './app.css',
-  host: { '(window:resize)': 'medir()' },
+  imports: [Inicio, Cuarto],
+  template: `
+    @if (vista() === 'inicio') {
+      <app-inicio (entrar)="irAlCuarto()" />
+    } @else {
+      @defer {
+        <app-cuarto (salir)="irAlInicio()" />
+      } @loading (after 150ms; minimum 400ms) {
+        <div class="cargando" role="status">Armando el cuarto…</div>
+      } @error {
+        <div class="cargando" role="alert">
+          No se pudo cargar el cuarto.
+          <button type="button" (click)="irAlInicio()">Volver al inicio</button>
+        </div>
+      }
+    }
+  `,
+  styles: `
+    .cargando {
+      height: 100dvh;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 14px;
+      color: #C9C6E8;
+      font: 500 16px var(--texto);
+    }
+    .cargando button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 20px;
+      background: var(--amarillo);
+      color: #1B1530;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  `,
+  host: { '(window:hashchange)': 'alCambiarHash()' },
 })
 export class App {
-  protected readonly perfil = PERFIL;
-  protected readonly secciones = SECCIONES;
-  protected readonly elegido = signal<SeccionId | null>(null);
-  protected readonly sinWebgl = signal(false);
-  protected readonly modo = signal<Modo>('afuera');
-  protected readonly fundido = signal(false);
-  protected readonly tactil = matchMedia('(pointer: coarse)').matches;
-  protected readonly ancho = signal(window.innerWidth);
-  protected readonly alto = signal(window.innerHeight);
+  protected readonly vista = signal<Vista>(vistaActual());
+  /** Dónde estaba el scroll del inicio, para volver al mismo lugar al salir del cuarto. */
+  private scrollInicio = 0;
 
-  /**
-   * Cuánto correr el centro de la cámara. Con el modal abierto en escritorio el objeto queda centrado
-   * detrás del velo; en celular el modal sube desde abajo, así que el objeto se ve arriba.
-   */
-  protected readonly margen = computed(() => {
-    if (!this.elegido()) return { derecha: this.modo() === 'afuera' && this.ancho() > 1100 ? -260 : 0, abajo: 0 };
-    return this.ancho() > 760 ? { derecha: 0, abajo: 0 } : { derecha: 0, abajo: Math.round(this.alto() * 0.62) };
-  });
-
-  /** Sección anterior y siguiente para las flechas grandes (sin nada abierto, arrancan por los extremos). */
-  protected readonly anterior = computed(() => this.vecina(-1));
-  protected readonly siguiente = computed(() => this.vecina(1));
-
-  private vecina(paso: number) {
-    const n = SECCIONES.length;
-    const i = SECCIONES.findIndex((s) => s.id === this.elegido());
-    if (i < 0) return paso > 0 ? SECCIONES[0] : SECCIONES[n - 1];
-    return SECCIONES[(i + paso + n) % n];
+  protected irAlCuarto(): void {
+    this.scrollInicio = window.scrollY;
+    location.hash = HASH_CUARTO;
   }
 
-  /** Centro vertical del área que queda libre del panel, para ubicar las flechas. */
-  protected readonly flechasArriba = computed(() => {
-    const libre = this.alto() - this.margen().abajo;
-    return Math.round(libre / 2);
-  });
-
-  protected medir(): void {
-    this.ancho.set(window.innerWidth);
-    this.alto.set(window.innerHeight);
+  protected irAlInicio(): void {
+    // Si llegamos al cuarto desde el inicio, volver atrás deja el historial como estaba
+    if (history.state?.desdeInicio) { history.back(); return; }
+    history.pushState(null, '', location.pathname + location.search);
+    this.mostrar('inicio');
   }
 
-  protected abrir(id: SeccionId): void {
-    this.elegido.set(id);
+  protected alCambiarHash(): void {
+    const v = vistaActual();
+    if (v === 'cuarto' && this.vista() === 'inicio') history.replaceState({ desdeInicio: true }, '');
+    this.mostrar(v);
   }
 
-  protected cerrar(): void {
-    this.elegido.set(null);
-  }
-
-  /** Entra o sale del cuarto con un fundido corto, para que el cambio de cámara no sea brusco. */
-  protected cambiarModo(modo: Modo): void {
-    if (modo === this.modo() || this.fundido()) return;
-    const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.elegido.set(null);
-    if (reducido) { this.modo.set(modo); return; }
-    this.fundido.set(true);
-    setTimeout(() => {
-      this.modo.set(modo);
-      setTimeout(() => this.fundido.set(false), 80);
-    }, 320);
+  private mostrar(v: Vista): void {
+    if (v === this.vista()) return;
+    this.vista.set(v);
+    const y = v === 'inicio' ? this.scrollInicio : 0;
+    requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }));
   }
 }

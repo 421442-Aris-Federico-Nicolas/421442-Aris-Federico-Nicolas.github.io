@@ -1,0 +1,72 @@
+import { Component, input, signal } from '@angular/core';
+import { CONTACTO, PERFIL } from '../datos/secciones';
+
+type Estado = 'listo' | 'enviando' | 'enviado' | 'error';
+
+/**
+ * Formulario para escribirme sin mostrar el email en la página. Los mensajes salen por Web3Forms
+ * y llegan a mi casilla con el email de quien escribe como dirección de respuesta.
+ */
+@Component({
+  selector: 'app-formulario-contacto',
+  templateUrl: './formulario.html',
+  styleUrl: './formulario.css',
+  host: { '[class.oscuro]': 'tono() === "oscuro"' },
+})
+export class FormularioContacto {
+  readonly tono = input<'claro' | 'oscuro'>('claro');
+  /** Prefijo para los id de los campos, por si hay más de un formulario en pantalla. */
+  readonly prefijo = input('contacto');
+
+  protected readonly perfil = PERFIL;
+  protected readonly estado = signal<Estado>('listo');
+  protected readonly error = signal('');
+
+  protected async enviar(evento: SubmitEvent): Promise<void> {
+    evento.preventDefault();
+    const form = evento.target as HTMLFormElement;
+    if (!form.reportValidity() || this.estado() === 'enviando') return;
+
+    const datos = new FormData(form);
+    if (datos.get('botcheck')) return; // Lo completó un bot
+
+    if (!CONTACTO.clave) {
+      this.fallar('El formulario todavía no está conectado. Mientras tanto, escribime por LinkedIn.');
+      return;
+    }
+
+    this.estado.set('enviando');
+    const nombre = String(datos.get('nombre') ?? '').trim();
+    const empresa = String(datos.get('empresa') ?? '').trim();
+    try {
+      const respuesta = await fetch(CONTACTO.servicio, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: CONTACTO.clave,
+          subject: `Portfolio: mensaje de ${nombre}${empresa ? ` (${empresa})` : ''}`,
+          from_name: 'Portfolio de Federico Aris',
+          nombre,
+          email: String(datos.get('email') ?? '').trim(),
+          empresa: empresa || 'No la indicó',
+          mensaje: String(datos.get('mensaje') ?? '').trim(),
+        }),
+      });
+      const resultado = await respuesta.json().catch(() => null);
+      if (!respuesta.ok || !resultado?.success) throw new Error();
+      this.estado.set('enviado');
+      form.reset();
+    } catch {
+      this.fallar('No se pudo enviar el mensaje. Probá de nuevo en un rato o escribime por LinkedIn.');
+    }
+  }
+
+  protected otroMensaje(): void {
+    this.estado.set('listo');
+  }
+
+  private fallar(mensaje: string): void {
+    this.error.set(mensaje);
+    this.estado.set('error');
+  }
+}

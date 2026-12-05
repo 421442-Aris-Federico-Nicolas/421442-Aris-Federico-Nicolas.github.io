@@ -2,14 +2,37 @@
   --ancho-modal: min(760px, calc(100vw - 200px));
   position: relative;
   height: 100dvh;
+  background: radial-gradient(90% 70% at 50% 45%, #2A2B52 0%, #17182E 55%, #0F1020 100%);
   /* clip y no hidden: con hidden, enfocar una etiqueta que quedó fuera de pantalla desplazaba todo */
   overflow: clip;
 }
 
+/* Flecha arriba a la izquierda para volver a la versión simple */
+.volver {
+  --lado: clamp(18px, 3vw, 38px);
+  position: absolute;
+  top: clamp(18px, 3vw, 34px);
+  left: var(--lado);
+  z-index: 3;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(20, 22, 40, 0.86);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, opacity 0.3s;
+}
+.volver:hover { background: var(--amarillo); border-color: var(--amarillo); color: #1B1530; }
+.volver svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.con-panel .volver { opacity: 0; pointer-events: none; }
+
 .intro {
   position: absolute;
   top: clamp(18px, 3vw, 34px);
-  left: clamp(18px, 3vw, 38px);
+  left: calc(clamp(18px, 3vw, 38px) + 62px);
   pointer-events: none;
   max-width: 420px;
   transition: opacity 0.3s;
@@ -52,6 +75,7 @@
   white-space: nowrap;
 }
 .enlaces a:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.sin-webgl .enlace { border: 0; background: none; padding: 0; color: var(--amarillo); text-decoration: underline; cursor: pointer; }
 .enlaces a.cv { background: #F2B620; color: #1B1530; font-weight: 600; }
 .enlaces a.cv:hover { background: #FFC93C; }
 .con-panel .enlaces { opacity: 0; pointer-events: none; }
@@ -110,7 +134,8 @@
   .con-panel .intro { opacity: 0; }
 }
 @media (max-width: 760px) {
-  .intro { max-width: calc(100% - 36px); }
+  .volver { top: 18px; left: 14px; width: 40px; height: 40px; }
+  .intro { left: 64px; max-width: calc(100% - 78px); }
   .intro h1 { font-size: 40px; margin-bottom: 6px; }
   .rol { margin-bottom: 10px; }
   .enlaces { top: auto; bottom: 200px; right: 50%; translate: 50% 0; }
@@ -154,7 +179,8 @@
 .fundido.activo { opacity: 1; }
 
 /* Adentro: la presentación se achica para no tapar la vista */
-.adentro .intro { top: 16px; left: 18px; }
+.adentro .volver { top: 16px; left: 18px; width: 40px; height: 40px; }
+.adentro .intro { top: 16px; left: 70px; }
 .adentro .intro h1 { font-size: 26px; margin-bottom: 4px; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); }
 .adentro .intro .rol { display: none; }
 .adentro .intro .disponible { font-size: 12.5px; padding: 4px 10px; background: rgba(14, 15, 31, 0.7); }

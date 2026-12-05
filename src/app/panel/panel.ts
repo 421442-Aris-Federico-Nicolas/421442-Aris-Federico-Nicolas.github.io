@@ -1,8 +1,11 @@
 import { Component, ElementRef, computed, effect, input, output, signal, viewChild } from '@angular/core';
+import { FormularioContacto } from '../contacto/formulario';
+import { LogoPipe } from '../datos/logos';
 import { AULAQUEST, FORMACION, PERFIL, PINATECH, SECCIONES, STACK, Seccion, SeccionId } from '../datos/secciones';
 
 @Component({
   selector: 'app-panel',
+  imports: [FormularioContacto, LogoPipe],
   templateUrl: './panel.html',
   styleUrl: './panel.css',
   host: {
@@ -27,7 +30,6 @@ export class Panel {
   protected readonly stack = STACK;
   protected readonly formacion = FORMACION;
   protected readonly foto = signal(0);
-  protected readonly copiado = signal(false);
   protected readonly sinFoto = signal(false);
   protected readonly seccion = computed(() => SECCIONES.find((s) => s.id === this.id()) ?? null);
 
@@ -45,24 +47,5 @@ export class Panel {
         });
       }
     });
-  }
-
-  protected copiar(): void {
-    const listo = () => {
-      this.copiado.set(true);
-      setTimeout(() => this.copiado.set(false), 2000);
-    };
-    // Si el navegador no deja usar el portapapeles moderno, usamos el método clásico
-    const respaldo = () => {
-      const t = document.createElement('textarea');
-      t.value = this.perfil.email;
-      t.style.position = 'fixed';
-      t.style.opacity = '0';
-      document.body.appendChild(t);
-      t.select();
-      try { if (document.execCommand('copy')) listo(); } finally { t.remove(); }
-    };
-    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(this.perfil.email).then(listo, respaldo);
-    else respaldo();
   }
 }
