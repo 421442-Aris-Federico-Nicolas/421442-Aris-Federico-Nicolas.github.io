@@ -119,11 +119,30 @@ export const AULAQUEST = {
   stack: ['Java 21', 'Spring Boot 4', 'Angular 22', 'PostgreSQL', 'Kafka', 'Electron', 'TypeScript', 'Flyway', 'Docker', 'JUnit', 'Testcontainers', 'Vitest', 'GitHub Actions'],
 };
 
+/** Logos en public/assets/stack (Devicon, MIT; Spring Security y .NET de Simple Icons, CC0). */
+const t = (nombre: string, logo: string) => ({ nombre, logo: `assets/stack/${logo}.svg` });
+
 export const STACK = [
-  { area: 'Backend', items: ['Java', 'Spring Boot', 'Spring Security', 'JPA / Hibernate', 'C#', '.NET'], fuertes: 2 },
-  { area: 'Frontend', items: ['Angular', 'TypeScript', 'JavaScript', 'HTML', 'CSS'], fuertes: 2 },
-  { area: 'Datos', items: ['PostgreSQL', 'SQL Server', 'MySQL', 'MongoDB'], fuertes: 1 },
-  { area: 'Herramientas', items: ['Docker', 'Git', 'GitHub Actions', 'Postman', 'Linux'], fuertes: 2 },
+  {
+    area: 'Backend',
+    items: [t('Java', 'java'), t('Spring Boot', 'spring-boot'), t('Spring Security', 'spring-security'), t('JPA / Hibernate', 'hibernate'), t('C#', 'csharp'), t('.NET', 'dotnet')],
+    fuertes: 2,
+  },
+  {
+    area: 'Frontend',
+    items: [t('Angular', 'angular'), t('TypeScript', 'typescript'), t('JavaScript', 'javascript'), t('HTML', 'html'), t('CSS', 'css')],
+    fuertes: 2,
+  },
+  {
+    area: 'Datos',
+    items: [t('PostgreSQL', 'postgresql'), t('SQL Server', 'sql-server'), t('MySQL', 'mysql'), t('MongoDB', 'mongodb')],
+    fuertes: 1,
+  },
+  {
+    area: 'Herramientas',
+    items: [t('Docker', 'docker'), t('Git', 'git'), t('GitHub Actions', 'github-actions'), t('Postman', 'postman'), t('Linux', 'linux')],
+    fuertes: 2,
+  },
 ];
 
 export const FORMACION = {
