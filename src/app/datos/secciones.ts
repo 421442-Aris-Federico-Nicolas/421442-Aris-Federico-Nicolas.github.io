@@ -30,7 +30,7 @@ export const PERFIL = {
 
 export const PINATECH = {
   sitio: 'https://pinatech.com.ar',
-  codigo: 'https://github.com/421442-Aris-Federico-Nicolas/Pinatech',
+  codigo: 'https://github.com/Aris-Federico/Pinatech',
   intro: [
     'Pinatech es una tienda online de hardware y servicio técnico de Córdoba. Vende componentes y periféricos con envío a todo el país, y recibe equipos para reparar.',
     'La diseñé y programé solo, de punta a punta: el modelo de datos, la API, el frontend, las integraciones de pago y envío y el despliegue. Ya está en producción en pinatech.com.ar.',
@@ -119,9 +119,68 @@ export const AULAQUEST = {
   stack: ['Java 21', 'Spring Boot 4', 'Angular 22', 'PostgreSQL', 'Kafka', 'Electron', 'TypeScript', 'Flyway', 'Docker', 'JUnit', 'Testcontainers', 'Vitest', 'GitHub Actions'],
 };
 
+/** Logos en public/assets/stack (Devicon, MIT; Spring Security y .NET de Simple Icons, CC0). */
+const t = (nombre: string, logo: string) => ({ nombre, logo: `assets/stack/${logo}.svg` });
+
 export const STACK = [
-  { area: 'Backend', items: ['Java', 'Spring Boot', 'Spring Security', 'JPA / Hibernate', 'C#', '.NET'], fuertes: 2 },
-  { area: 'Frontend', items: ['Angular', 'TypeScript', 'JavaScript', 'HTML', 'CSS'], fuertes: 2 },
-  { area: 'Datos', items: ['PostgreSQL', 'SQL Server', 'MySQL', 'MongoDB'], fuertes: 1 },
-  { area: 'Herramientas', items: ['Docker', 'Git', 'GitHub Actions', 'Postman', 'Linux'], fuertes: 2 },
+  {
+    area: 'Backend',
+    items: [t('Java', 'java'), t('Spring Boot', 'spring-boot'), t('Spring Security', 'spring-security'), t('JPA / Hibernate', 'hibernate'), t('C#', 'csharp'), t('.NET', 'dotnet')],
+    fuertes: 2,
+  },
+  {
+    area: 'Frontend',
+    items: [t('Angular', 'angular'), t('TypeScript', 'typescript'), t('JavaScript', 'javascript'), t('HTML', 'html'), t('CSS', 'css')],
+    fuertes: 2,
+  },
+  {
+    area: 'Datos',
+    items: [t('PostgreSQL', 'postgresql'), t('SQL Server', 'sql-server'), t('MySQL', 'mysql'), t('MongoDB', 'mongodb')],
+    fuertes: 1,
+  },
+  {
+    area: 'Herramientas',
+    items: [t('Docker', 'docker'), t('Git', 'git'), t('GitHub Actions', 'github-actions'), t('Postman', 'postman'), t('Linux', 'linux')],
+    fuertes: 2,
+  },
 ];
+
+export const FORMACION = {
+  datos: [
+    { valor: '2', texto: 'carreras en la UTN FRC' },
+    { valor: '3', texto: 'años de Ingeniería cursados' },
+    { valor: '2027', texto: 'egreso previsto' },
+    { valor: 'B2', texto: 'nivel de inglés' },
+  ],
+  carreras: [
+    {
+      titulo: 'Tecnicatura Universitaria en Programación',
+      periodo: 'Mar. 2025 – jul. 2027 (previsto)',
+      actual: true,
+      estado: 'En curso',
+      detalle: 'Una carrera enfocada en desarrollar software: programación, diseño de bases de datos, estadística y trabajo en equipo con metodologías de desarrollo.',
+      temas: ['Programación orientada a objetos', 'Programación en capas', 'Bases de datos y SQL', 'Modelos estadísticos'],
+      hito: {
+        periodo: 'Sep. – nov. 2026',
+        titulo: 'Trabajo Práctico Integrador: AulaQuest',
+        detalle: 'Plataforma gamificada hecha por más de 100 estudiantes con microservicios. Trabajé como full stack en el equipo de desafíos prácticos.',
+      },
+    },
+    {
+      titulo: 'Ingeniería en Sistemas de Información',
+      periodo: '2022 – 2024',
+      actual: false,
+      estado: '3 años cursados',
+      detalle: 'Me dio la base de análisis y diseño: relevar requerimientos, modelar sistemas con UML y diseñar bases de datos antes de escribir código.',
+      temas: ['Análisis de requerimientos', 'UML', 'Diseño de bases de datos', 'Metodologías ágiles'],
+      hito: null,
+    },
+  ],
+  autodidacta:
+    'Lo que la facultad no cubre lo aprendo construyendo. Con Pinatech, mi e-commerce en producción, aprendí seguridad, integraciones con servicios de terceros y a desplegar y operar una aplicación real.',
+  autodidactaTemas: ['Spring Security y JWT', 'Integración con Mercado Pago', 'Docker', 'CI con GitHub Actions', 'Trabajo con agentes de IA'],
+  idiomas: [
+    { nombre: 'Español', nivel: 'Nativo' },
+    { nombre: 'Inglés', nivel: 'B2' },
+  ],
+};

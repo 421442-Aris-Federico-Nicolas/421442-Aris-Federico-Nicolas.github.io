@@ -1,17 +1,23 @@
 import { Component, ElementRef, computed, effect, input, output, signal, viewChild } from '@angular/core';
-import { AULAQUEST, PERFIL, PINATECH, SECCIONES, STACK, SeccionId } from '../datos/secciones';
+import { AULAQUEST, FORMACION, PERFIL, PINATECH, SECCIONES, STACK, Seccion, SeccionId } from '../datos/secciones';
 
 @Component({
   selector: 'app-panel',
   templateUrl: './panel.html',
   styleUrl: './panel.css',
   host: {
+    role: 'dialog',
+    'aria-modal': 'true',
+    '[attr.aria-label]': 'seccion()?.nombre ?? null',
+    '[attr.aria-hidden]': 'id() === null ? "true" : null',
     '[class.abierto]': 'id() !== null',
     '(document:keydown.escape)': 'cerrar.emit()',
   },
 })
 export class Panel {
   readonly id = input<SeccionId | null>(null);
+  readonly anterior = input.required<Seccion>();
+  readonly siguiente = input.required<Seccion>();
   readonly cerrar = output<void>();
   readonly ir = output<SeccionId>();
 
@@ -19,6 +25,7 @@ export class Panel {
   protected readonly pinatech = PINATECH;
   protected readonly aulaquest = AULAQUEST;
   protected readonly stack = STACK;
+  protected readonly formacion = FORMACION;
   protected readonly foto = signal(0);
   protected readonly copiado = signal(false);
   protected readonly sinFoto = signal(false);
