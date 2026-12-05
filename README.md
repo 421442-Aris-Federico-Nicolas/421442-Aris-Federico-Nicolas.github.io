@@ -8,7 +8,7 @@ Se puede ver como maqueta desde afuera o **entrar y recorrerlo en primera person
 - Caminá con WASD (Shift para correr), girá con las flechas o Q/E, o hacé clic en el piso para ir hasta ahí. La ruedita también avanza.
 - Tocá un objeto y la cámara se acerca a verlo mientras se abre su sección en un modal.
 
-**En vivo:** https://aris-federico.github.io
+**En vivo:** https://federicoaris.dev
 
 ## Tecnologías
 
