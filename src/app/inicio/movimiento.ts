@@ -146,3 +146,45 @@ export class EnPantalla {
     inject(DestroyRef).onDestroy(() => obs?.disconnect());
   }
 }
+
+/** Botón "magnético": se corre unos píxeles hacia el cursor mientras está encima. */
+@Directive({ selector: '[iman]', host: { class: 'iman' } })
+export class Iman {
+  constructor() {
+    const el = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
+    let quitar = () => {};
+    afterNextRender(() => {
+      if (!punteroFino() || reducido()) return;
+      let cuadro = 0;
+      let x = 0;
+      let y = 0;
+      const pintar = () => {
+        cuadro = 0;
+        const r = el.getBoundingClientRect();
+        const dx = (x - (r.left + r.width / 2)) / (r.width / 2);
+        const dy = (y - (r.top + r.height / 2)) / (r.height / 2);
+        el.style.setProperty('--mx', `${dx * 6}px`);
+        el.style.setProperty('--my', `${dy * 4}px`);
+      };
+      const mover = (e: PointerEvent) => {
+        x = e.clientX;
+        y = e.clientY;
+        if (!cuadro) cuadro = requestAnimationFrame(pintar);
+      };
+      const salir = () => {
+        cancelAnimationFrame(cuadro);
+        cuadro = 0;
+        el.style.removeProperty('--mx');
+        el.style.removeProperty('--my');
+      };
+      el.addEventListener('pointermove', mover, { passive: true });
+      el.addEventListener('pointerleave', salir, { passive: true });
+      quitar = () => {
+        el.removeEventListener('pointermove', mover);
+        el.removeEventListener('pointerleave', salir);
+        cancelAnimationFrame(cuadro);
+      };
+    });
+    inject(DestroyRef).onDestroy(() => quitar());
+  }
+}

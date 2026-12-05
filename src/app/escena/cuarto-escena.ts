@@ -997,7 +997,7 @@ export class CuartoEscena {
       ctx.font = '700 44px "Bricolage Grotesque", sans-serif';
       ctx.fillText('Federico Aris', 256, 62);
       ctx.font = '500 24px "Geist", sans-serif';
-      ctx.fillText('Full Stack Junior', 256, 100);
+      ctx.fillText('Desarrollador Full Stack', 256, 100);
     });
   }
 

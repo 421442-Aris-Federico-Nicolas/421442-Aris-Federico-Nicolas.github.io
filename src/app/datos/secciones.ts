@@ -44,8 +44,9 @@ export const ES = {
   perfil: {
     nombre: 'Federico Aris',
     rol: 'Desarrollador Full Stack',
-    rolLargo: 'Desarrollador Full Stack junior',
     disponible: 'Córdoba (híbrido) o remoto',
+    /** Frase de la portada que va rotando: «Construyo backends con Java y Spring Boot», etc. */
+    construyo: { prefijo: 'Construyo', items: ['backends con Java y Spring Boot', 'interfaces con Angular', 'APIs seguras', 'integraciones de pagos y envíos'] },
     resumen:
       'Desarrollo aplicaciones web completas, con Java y Spring Boot en el backend y Angular en el frontend. Mi proyecto principal es Pinatech, un e-commerce que diseñé, programé y mantengo en producción.',
     bio: 'Estudio la Tecnicatura Universitaria en Programación en la UTN FRC, después de cursar tres años de Ingeniería en Sistemas. Me enfoco en el backend: modelos de datos consistentes, APIs seguras e integraciones confiables con servicios externos.',
@@ -199,7 +200,7 @@ export const ES = {
   ui: {
     meta: {
       titulo: 'Federico Aris · Desarrollador Full Stack',
-      descripcion: 'Federico Aris, desarrollador Full Stack Junior de Córdoba. Java, Spring Boot, Angular y PostgreSQL. Mis proyectos, stack y formación, y un cuarto en 3D para recorrerlos.',
+      descripcion: 'Federico Aris, desarrollador Full Stack de Córdoba. Java, Spring Boot, Angular y PostgreSQL. Mis proyectos, stack y formación, y un cuarto en 3D para recorrerlos.',
     },
     general: {
       disponible: 'Disponible',
@@ -245,6 +246,8 @@ export const ES = {
       otraVezTitulo: '¿Tenés un minuto más?',
       otraVezTexto: 'Esta misma información está en mi cuarto en 3D, que armé con Angular y Three.js.',
       firma: 'Hecho por Federico Aris con Angular y Three.js',
+      volverArriba: 'Volver arriba',
+      stackProyecto: 'Stack del proyecto',
     },
     formulario: {
       nombre: 'Nombre',
@@ -260,6 +263,7 @@ export const ES = {
       otro: 'Enviar otro mensaje',
       noConectado: 'El formulario todavía no está conectado. Mientras tanto, escribime por LinkedIn.',
       error: 'No se pudo enviar el mensaje. Probá de nuevo en un rato o escribime por LinkedIn.',
+      sinConexion: 'No se pudo conectar para enviar el mensaje. Revisá tu conexión y probá de nuevo, o escribime por LinkedIn.',
       irLinkedin: 'Ir a LinkedIn',
       asunto: 'Portfolio: mensaje de',
       sinEmpresa: 'No la indicó',

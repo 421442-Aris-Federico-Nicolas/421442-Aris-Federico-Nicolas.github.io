@@ -3,6 +3,7 @@ import { contenido } from '../datos/preferencias';
 import { CONTACTO, ENLACES } from '../datos/secciones';
 
 type Estado = 'listo' | 'enviando' | 'enviado' | 'error';
+type Motivo = 'noConectado' | 'error' | 'sinConexion';
 
 /**
  * Formulario para escribirme sin mostrar el email en la página. Los mensajes salen por Web3Forms
@@ -23,7 +24,7 @@ export class FormularioContacto {
   protected get t() { return contenido().ui.formulario; }
   protected readonly estado = signal<Estado>('listo');
   /** Qué mensaje de error mostrar; se guarda la clave y no el texto, así cambia con el idioma. */
-  protected readonly error = signal<'noConectado' | 'error'>('error');
+  protected readonly error = signal<Motivo>('error');
 
   protected async enviar(evento: SubmitEvent): Promise<void> {
     evento.preventDefault();
@@ -41,8 +42,9 @@ export class FormularioContacto {
     this.estado.set('enviando');
     const nombre = String(datos.get('nombre') ?? '').trim();
     const empresa = String(datos.get('empresa') ?? '').trim();
+    let respuesta: Response;
     try {
-      const respuesta = await fetch(CONTACTO.servicio, {
+      respuesta = await fetch(CONTACTO.servicio, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
@@ -55,20 +57,27 @@ export class FormularioContacto {
           mensaje: String(datos.get('mensaje') ?? '').trim(),
         }),
       });
-      const resultado = await respuesta.json().catch(() => null);
-      if (!respuesta.ok || !resultado?.success) throw new Error();
-      this.estado.set('enviado');
-      form.reset();
-    } catch {
-      this.fallar('error');
+    } catch (e) {
+      // No llegó a salir: sin internet, un bloqueador o una página que no deja conectarse a otros sitios
+      console.warn('Formulario de contacto: no se pudo conectar con Web3Forms', e);
+      this.fallar('sinConexion');
+      return;
     }
+    const resultado = await respuesta.json().catch(() => null);
+    if (!respuesta.ok || !resultado?.success) {
+      console.warn('Formulario de contacto: Web3Forms rechazó el envío', respuesta.status, resultado?.body?.message ?? resultado);
+      this.fallar('error');
+      return;
+    }
+    this.estado.set('enviado');
+    form.reset();
   }
 
   protected otroMensaje(): void {
     this.estado.set('listo');
   }
 
-  private fallar(motivo: 'noConectado' | 'error'): void {
+  private fallar(motivo: Motivo): void {
     this.error.set(motivo);
     this.estado.set('error');
   }

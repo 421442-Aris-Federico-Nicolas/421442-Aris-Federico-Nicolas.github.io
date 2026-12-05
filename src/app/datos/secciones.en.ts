@@ -14,10 +14,10 @@ export const EN: Contenido = {
   perfil: {
     nombre: 'Federico Aris',
     rol: 'Full Stack Developer',
-    rolLargo: 'Junior Full Stack Developer',
     disponible: 'Córdoba, Argentina (hybrid) or remote',
+    construyo: { prefijo: 'I build', items: ['backends with Java and Spring Boot', 'interfaces with Angular', 'secure APIs', 'payment and shipping integrations'] },
     resumen:
-      'I build complete web applications, with Java and Spring Boot on the backend and Angular on the frontend. My main project is Pinatech, an e-commerce site I designed, built and run in production.',
+      'I develop complete web applications, with Java and Spring Boot on the backend and Angular on the frontend. My main project is Pinatech, an e-commerce site I designed, built and run in production.',
     bio: 'I’m studying for an associate degree in Programming at UTN FRC (National Technological University, Córdoba), after completing three years of Information Systems Engineering. I focus on the backend: consistent data models, secure APIs and reliable integrations with external services.',
     datos: [
       { titulo: 'Location', valor: 'Córdoba, Argentina' },
@@ -166,7 +166,7 @@ export const EN: Contenido = {
   ui: {
     meta: {
       titulo: 'Federico Aris · Full Stack Developer',
-      descripcion: 'Federico Aris, junior Full Stack developer from Córdoba, Argentina. Java, Spring Boot, Angular and PostgreSQL. My projects, stack and education, plus a 3D room to explore them.',
+      descripcion: 'Federico Aris, Full Stack developer from Córdoba, Argentina. Java, Spring Boot, Angular and PostgreSQL. My projects, stack and education, plus a 3D room to explore them.',
     },
     general: {
       disponible: 'Available',
@@ -212,6 +212,8 @@ export const EN: Contenido = {
       otraVezTitulo: 'Got another minute?',
       otraVezTexto: 'All of this is also in my 3D room, which I built with Angular and Three.js.',
       firma: 'Built by Federico Aris with Angular and Three.js',
+      volverArriba: 'Back to top',
+      stackProyecto: 'Project stack',
     },
     formulario: {
       nombre: 'Name',
@@ -227,6 +229,7 @@ export const EN: Contenido = {
       otro: 'Send another message',
       noConectado: 'The form isn’t connected yet. In the meantime, reach me on LinkedIn.',
       error: 'The message couldn’t be sent. Try again in a while or reach me on LinkedIn.',
+      sinConexion: 'Couldn’t connect to send the message. Check your connection and try again, or reach me on LinkedIn.',
       irLinkedin: 'Go to LinkedIn',
       asunto: 'Portfolio: message from',
       sinEmpresa: 'Not given',
