@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { Cuarto } from './cuarto/cuarto';
 import { Inicio } from './inicio/inicio';
+import { aplicarPreferencias, contenido } from './datos/preferencias';
 
 type Vista = 'inicio' | 'cuarto';
 
@@ -22,11 +23,11 @@ const vistaActual = (): Vista => (location.hash === HASH_CUARTO ? 'cuarto' : 'in
       @defer {
         <app-cuarto (salir)="irAlInicio()" />
       } @loading (after 150ms; minimum 400ms) {
-        <div class="cargando" role="status">Armando el cuarto…</div>
+        <div class="cargando" role="status">{{ ui.general.cargandoCuarto }}</div>
       } @error {
         <div class="cargando" role="alert">
-          No se pudo cargar el cuarto.
-          <button type="button" (click)="irAlInicio()">Volver al inicio</button>
+          {{ ui.general.errorCuarto }}
+          <button type="button" (click)="irAlInicio()">{{ ui.general.volverInicio }}</button>
         </div>
       }
     }
@@ -55,6 +56,11 @@ const vistaActual = (): Vista => (location.hash === HASH_CUARTO ? 'cuarto' : 'in
 })
 export class App {
   protected readonly vista = signal<Vista>(vistaActual());
+  protected get ui() { return contenido().ui; }
+
+  constructor() {
+    aplicarPreferencias();
+  }
   /** Dónde estaba el scroll del inicio, para volver al mismo lugar al salir del cuarto. */
   private scrollInicio = 0;
 

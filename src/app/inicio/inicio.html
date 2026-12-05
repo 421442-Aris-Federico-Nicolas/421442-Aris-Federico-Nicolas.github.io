@@ -1,43 +1,62 @@
+@let p = c().perfil;
+@let u = ui.inicio;
+@let g = ui.general;
+
 <header class="barra">
   <div class="ancho barra-interior">
-    <a class="marca" href="#arriba" (click)="irA($event, 'arriba')">Federico Aris</a>
-    <nav aria-label="Secciones">
-      @for (s of indice; track s.id) {
+    <a class="marca" href="#arriba" (click)="irA($event, 'arriba')"><span class="monograma" aria-hidden="true">FA</span><span class="nombre-marca">{{ p.nombre }}</span></a>
+    <nav [attr.aria-label]="u.secciones">
+      @for (s of indice(); track s.id) {
         <a [href]="'#' + s.id" (click)="irA($event, s.id)">{{ s.nombre }}</a>
       }
     </nav>
-    <button type="button" class="ver-cuarto" (click)="entrar.emit()">Ver en 3D</button>
+    <div class="ajustes">
+      <div class="idiomas" role="group" [attr.aria-label]="g.idioma">
+        <button type="button" [attr.aria-pressed]="idioma() === 'es'" (click)="cambiarIdioma('es')" lang="es" aria-label="Español">ES</button>
+        <button type="button" [attr.aria-pressed]="idioma() === 'en'" (click)="cambiarIdioma('en')" lang="en" aria-label="English">EN</button>
+      </div>
+      <button type="button" class="tema" (click)="alternarTema()" [attr.aria-label]="tema() === 'oscuro' ? g.temaClaro : g.temaOscuro" [title]="tema() === 'oscuro' ? g.temaClaro : g.temaOscuro">
+        @if (tema() === 'oscuro') {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" /></svg>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>
+        }
+      </button>
+      <button type="button" class="ver-cuarto" (click)="entrar.emit()">{{ g.verEn3d }}</button>
+    </div>
   </div>
+  <div class="progreso" aria-hidden="true"></div>
 </header>
 
-<section class="portada" id="arriba">
+<section class="portada" id="arriba" reactivo>
+  <div class="foco" aria-hidden="true"></div>
   <div class="ancho portada-interior">
     <div class="presentacion">
-      <h1>{{ perfil.nombre }}</h1>
-      <p class="rol">{{ perfil.rol }} junior</p>
-      <p class="disponible">Disponible: {{ perfil.disponible }}</p>
-      <p class="resumen">{{ perfil.resumen }} {{ perfil.bio }}</p>
-      <div class="acciones">
-        <a class="boton principal" [href]="perfil.cv" download>Descargar CV</a>
-        <a class="boton" href="#contacto" (click)="irA($event, 'contacto')">Contactame</a>
-        <a class="boton" [href]="perfil.linkedin" target="_blank" rel="noopener"><img src="assets/stack/linkedin.svg" alt="" width="18" height="18" />LinkedIn</a>
-        <a class="boton" [href]="perfil.github" target="_blank" rel="noopener"><img src="assets/stack/github-blanco.svg" alt="" width="18" height="18" />GitHub</a>
+      <h1 class="entra" style="--i: 0">{{ p.nombre }}</h1>
+      <p class="rol entra" style="--i: 1">{{ p.rolLargo }}</p>
+      <p class="disponible entra" style="--i: 2">{{ g.disponible }}: {{ p.disponible }}</p>
+      <p class="resumen entra" style="--i: 3">{{ p.resumen }} {{ p.bio }}</p>
+      <div class="acciones entra" style="--i: 4">
+        <a class="boton principal" [href]="enlaces.cv" download>{{ g.descargarCv }}</a>
+        <a class="boton" href="#contacto" (click)="irA($event, 'contacto')">{{ u.contactame }}</a>
+        <a class="boton" [href]="enlaces.linkedin" target="_blank" rel="noopener"><img src="assets/stack/linkedin.svg" alt="" width="18" height="18" />LinkedIn</a>
+        <a class="boton" [href]="enlaces.github" target="_blank" rel="noopener"><img [src]="tema() === 'oscuro' ? 'assets/stack/github-blanco.svg' : 'assets/stack/github.svg'" alt="" width="18" height="18" />GitHub</a>
       </div>
     </div>
 
-    <button type="button" class="puerta" (click)="entrar.emit()">
+    <button type="button" class="puerta entra" style="--i: 2" reactivo="7" (click)="entrar.emit()">
       <img src="assets/cuarto.webp" alt="" width="840" height="784" fetchpriority="high" />
       <span class="puerta-texto">
-        <b>Recorré mi cuarto en 3D</b>
-        <span>El monitor es Pinatech, el póster AulaQuest y la PC mi stack. Tocá un objeto para abrirlo.</span>
+        <b>{{ u.puertaTitulo }}</b>
+        <span>{{ u.puertaTexto }}</span>
       </span>
-      <span class="puerta-boton" aria-hidden="true">Entrar al cuarto</span>
+      <span class="puerta-boton" aria-hidden="true">{{ g.entrarAlCuarto }}</span>
     </button>
   </div>
 
   <div class="ancho">
-    <dl class="ficha">
-      @for (d of perfil.datos; track d.titulo) {
+    <dl class="ficha entra" style="--i: 5">
+      @for (d of p.datos; track d.titulo) {
         <div>
           <dt>{{ d.titulo }}</dt>
           <dd>
@@ -54,133 +73,177 @@
   </div>
 </section>
 
+<section class="cinta" enPantalla [attr.aria-label]="u.tecnologias">
+  <p class="ancho cinta-titulo">{{ u.tecnologias }}</p>
+  <div class="cinta-pista">
+    <ul class="cinta-lista">
+      @for (t of cinta().items; track $index) {
+        <li [attr.aria-hidden]="$index >= cinta().n ? 'true' : null">
+          <img [src]="t | logo" alt="" width="22" height="22" loading="lazy" decoding="async" />{{ t }}
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
 <main class="contenido">
   <section id="proyectos" class="ancho bloque">
-    <h2>Proyectos</h2>
+    <h2 aparecer>{{ u.proyectos }}</h2>
+    <p class="bajada" aparecer="60">{{ u.proyectosBajada }}</p>
 
-    <article class="proyecto">
+    <article class="tarjeta proyecto" reactivo aparecer="100">
       <div class="proyecto-cabecera">
         <div>
           <h3>Pinatech</h3>
-          <p class="bajada">Tienda online de hardware con servicio técnico, hecha solo de punta a punta</p>
+          <p class="bajada">{{ c().pinatech.bajada }}</p>
         </div>
-        <span class="estado verde">En producción</span>
+        <span class="estado verde"><i aria-hidden="true"></i>{{ c().pinatech.estado }}</span>
       </div>
 
       <div class="proyecto-cuerpo">
         <div class="galeria">
-          <a class="foto" [href]="pinatech.sitio" target="_blank" rel="noopener" [style.aspect-ratio]="pinatech.galeria[foto()].proporcion">
-            <img [src]="pinatech.galeria[foto()].src" [alt]="pinatech.galeria[foto()].alt" loading="lazy" decoding="async" />
+          <a class="foto" [href]="enlaces.pinatech" target="_blank" rel="noopener" [style.aspect-ratio]="c().pinatech.galeria[foto()].proporcion">
+            <img [src]="c().pinatech.galeria[foto()].src" [alt]="c().pinatech.galeria[foto()].alt" loading="lazy" decoding="async" />
           </a>
-          <div class="miniaturas" role="group" aria-label="Imágenes de Pinatech">
-            @for (g of pinatech.galeria; track g.src; let i = $index) {
-              <button type="button" [attr.aria-pressed]="foto() === i" [attr.aria-label]="'Ver imagen ' + (i + 1)" (click)="foto.set(i)">
-                <img [src]="g.src" alt="" loading="lazy" decoding="async" />
+          <div class="miniaturas" role="group" [attr.aria-label]="u.imagenesPinatech">
+            @for (f of c().pinatech.galeria; track f.src; let i = $index) {
+              <button type="button" [attr.aria-pressed]="foto() === i" [attr.aria-label]="u.verImagen + ' ' + (i + 1)" (click)="foto.set(i)">
+                <img [src]="f.src" alt="" loading="lazy" decoding="async" />
               </button>
             }
           </div>
         </div>
         <div class="texto">
-          @for (p of pinatech.intro; track p) { <p>{{ p }}</p> }
+          @for (t of c().pinatech.intro; track t) { <p>{{ t }}</p> }
           <ul class="chips">
-            @for (t of pinatech.stack; track t; let i = $index) { <li [class.fuerte]="i < 3" [class.con-logo]="t | logo">@if (t | logo; as l) {<span class="logo"><img [src]="l" alt="" width="17" height="17" loading="lazy" decoding="async" /></span>}{{ t }}</li> }
+            @for (t of c().pinatech.stack; track t; let i = $index) {
+              <li [class.fuerte]="i < 3" [class.con-logo]="t | logo">@if (t | logo; as l) {<span class="logo"><img [src]="l" alt="" width="16" height="16" loading="lazy" decoding="async" /></span>}{{ t }}</li>
+            }
           </ul>
           <div class="acciones">
-            <a class="boton oscuro" [href]="pinatech.sitio" target="_blank" rel="noopener">Visitar pinatech.com.ar</a>
-            <a class="boton claro" [href]="pinatech.codigo" target="_blank" rel="noopener">Ver el código</a>
+            <a class="boton oscuro" [href]="enlaces.pinatech" target="_blank" rel="noopener">{{ u.visitarPinatech }}</a>
+            <a class="boton claro" [href]="enlaces.pinatechCodigo" target="_blank" rel="noopener">{{ u.verCodigo }}</a>
           </div>
         </div>
       </div>
 
-      <h4>Qué tiene</h4>
+      <h4>{{ u.queTiene }}</h4>
       <dl class="modulos">
-        @for (f of pinatech.funciones; track f.titulo) {
+        @for (f of c().pinatech.funciones; track f.titulo) {
           <div><dt>{{ f.titulo }}</dt><dd>{{ f.detalle }}</dd></div>
         }
       </dl>
-      <h4>Cómo está hecha</h4>
+      <h4>{{ u.comoEsta }}</h4>
       <ul class="decisiones">
-        @for (d of pinatech.decisiones; track d) { <li>{{ d }}</li> }
+        @for (d of c().pinatech.decisiones; track d) { <li>{{ d }}</li> }
       </ul>
     </article>
 
-    <article class="proyecto">
+    <article class="tarjeta proyecto" reactivo aparecer="100">
       <div class="proyecto-cabecera">
         <div>
           <h3>AulaQuest</h3>
-          <p class="bajada">Plataforma gamificada para aprender programación, Trabajo Práctico Integrador de la UTN FRC</p>
+          <p class="bajada">{{ c().aulaquest.bajada }}</p>
         </div>
-        <span class="estado naranja">Completado, {{ aulaquest.periodo.toLowerCase() }}</span>
+        <span class="estado naranja"><i aria-hidden="true"></i>{{ c().aulaquest.estado }}</span>
       </div>
 
       <dl class="cifras">
-        @for (d of aulaquest.datos; track d.texto) {
-          <div><dt>{{ d.valor }}</dt><dd>{{ d.texto }}</dd></div>
+        @for (d of c().aulaquest.datos; track $index; let i = $index) {
+          <div [aparecer]="i * 80"><dt [contar]="d.valor"></dt><dd>{{ d.texto }}</dd></div>
         }
       </dl>
 
       <div class="dos-columnas">
         <div>
-          @for (p of aulaquest.intro; track p) { <p>{{ p }}</p> }
+          @for (t of c().aulaquest.intro; track t) { <p>{{ t }}</p> }
         </div>
         <div>
-          <h4 class="sin-margen">Lo que hizo mi equipo</h4>
-          <p>{{ aulaquest.equipo }}</p>
+          <h4 class="sin-margen">{{ u.loQueHizoEquipo }}</h4>
+          <p>{{ c().aulaquest.equipo }}</p>
         </div>
       </div>
 
-      <h4>Mi aporte, como full stack</h4>
+      <h4>{{ u.miAporte }}</h4>
       <dl class="modulos">
-        @for (a of aulaquest.aportes; track a.titulo) {
+        @for (a of c().aulaquest.aportes; track a.titulo) {
           <div><dt>{{ a.titulo }}</dt><dd>{{ a.detalle }}</dd></div>
         }
       </dl>
       <ul class="chips">
-        @for (t of aulaquest.stack; track t; let i = $index) { <li [class.fuerte]="i < 3" [class.con-logo]="t | logo">@if (t | logo; as l) {<span class="logo"><img [src]="l" alt="" width="17" height="17" loading="lazy" decoding="async" /></span>}{{ t }}</li> }
+        @for (t of c().aulaquest.stack; track t; let i = $index) {
+          <li [class.fuerte]="i < 3" [class.con-logo]="t | logo">@if (t | logo; as l) {<span class="logo"><img [src]="l" alt="" width="16" height="16" loading="lazy" decoding="async" /></span>}{{ t }}</li>
+        }
       </ul>
       <div class="acciones">
-        <a class="boton oscuro" [href]="aulaquest.sitio" target="_blank" rel="noopener">Ver AulaQuest</a>
+        <a class="boton oscuro" [href]="enlaces.aulaquest" target="_blank" rel="noopener">{{ u.verAulaquest }}</a>
       </div>
-      <p class="nota">El código es privado de la cátedra, por eso no hay enlace al repositorio.</p>
+      <p class="nota">{{ u.notaAulaquest }}</p>
     </article>
   </section>
 
-  <section id="stack" class="ancho bloque">
-    <h2>Stack</h2>
-    <p class="bajada">Por área, empezando por lo que más uso</p>
-    <div class="grupos">
-      @for (g of stack; track g.area) {
-        <div class="grupo">
-          <h3>{{ g.area }}</h3>
+  <section id="trabajo" class="ancho bloque">
+    <h2 aparecer>{{ c().trabajo.titulo }}</h2>
+    <p class="bajada" aparecer="60">{{ c().trabajo.bajada }}</p>
+    <div class="bento">
+      @for (t of c().trabajo.items; track t.icono; let i = $index) {
+        <article class="tarjeta habito" reactivo="4" [aparecer]="i * 90">
+          <span class="icono" aria-hidden="true">
+            @switch (t.icono) {
+              @case ('pr') { <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5" /><circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="18" r="2.5" /><path d="M6 8.5v7M18 15.5V9a3 3 0 0 0-3-3h-4M13 3.5 10.5 6 13 8.5" /></svg> }
+              @case ('tests') { <svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.2 9.1A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.9L14 9V3" /><path d="M8.5 14h7" /></svg> }
+              @case ('ia') { <svg viewBox="0 0 24 24"><path d="M12 3c.7 4.6 2.6 6.6 7 7.5-4.4.9-6.3 2.9-7 7.5-.7-4.6-2.6-6.6-7-7.5 4.4-.9 6.3-2.9 7-7.5z" /><path d="M19 16c.3 1.8 1 2.6 2.5 3-1.5.4-2.2 1.2-2.5 3-.3-1.8-1-2.6-2.5-3 1.5-.4 2.2-1.2 2.5-3z" /></svg> }
+              @default { <svg viewBox="0 0 24 24"><path d="M12 3 3 7.5l9 4.5 9-4.5z" /><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5" /></svg> }
+            }
+          </span>
+          <h3>{{ t.titulo }}</h3>
+          <p>{{ t.detalle }}</p>
           <ul class="chips">
-            @for (t of g.items; track t; let i = $index) {
-              <li [class.fuerte]="i < g.fuertes" [class.con-logo]="t | logo">@if (t | logo; as l) {<span class="logo"><img [src]="l" alt="" width="17" height="17" loading="lazy" decoding="async" /></span>}{{ t }}</li>
+            @for (x of t.tecnologias; track x) {
+              <li [class.con-logo]="x | logo">@if (x | logo; as l) {<span class="logo"><img [src]="l" alt="" width="16" height="16" loading="lazy" decoding="async" /></span>}{{ x }}</li>
+            }
+          </ul>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section id="stack" class="ancho bloque">
+    <h2 aparecer>Stack</h2>
+    <p class="bajada" aparecer="60">{{ u.stackBajada }}</p>
+    <div class="grupos">
+      @for (grupo of c().stack; track grupo.area; let gi = $index) {
+        <div class="tarjeta grupo" reactivo="3" [aparecer]="gi * 80">
+          <h3>{{ grupo.area }}</h3>
+          <ul class="chips grande">
+            @for (t of grupo.items; track t; let i = $index) {
+              <li [class.fuerte]="i < grupo.fuertes" [class.con-logo]="t | logo">@if (t | logo; as l) {<span class="logo"><img [src]="l" alt="" width="17" height="17" loading="lazy" decoding="async" /></span>}{{ t }}</li>
             }
           </ul>
         </div>
       }
     </div>
-    <p class="diseno"><b>Diseño de software:</b> UML, arquitectura por capas, principios SOLID y patrones de diseño.</p>
+    <p class="diseno" aparecer><b>{{ u.diseno }}</b> {{ u.disenoTexto }}</p>
   </section>
 
   <section id="formacion" class="ancho bloque">
-    <h2>Formación</h2>
-    <p class="bajada">Dos carreras de sistemas en la UTN Facultad Regional Córdoba y un proyecto propio en producción</p>
+    <h2 aparecer>{{ u.formacion }}</h2>
+    <p class="bajada" aparecer="60">{{ u.formacionBajada }}</p>
 
     <ol class="recorrido">
-      @for (c of formacion.carreras; track c.titulo) {
-        <li [class.actual]="c.actual">
+      @for (carrera of c().formacion.carreras; track carrera.titulo; let i = $index) {
+        <li class="tarjeta" [class.actual]="carrera.actual" reactivo [aparecer]="i * 90">
           <div class="periodo">
-            <span>{{ c.periodo }}</span>
-            <em [class.cerrada]="!c.actual">{{ c.estado }}</em>
+            <span>{{ carrera.periodo }}</span>
+            <em [class.cerrada]="!carrera.actual">{{ carrera.estado }}</em>
           </div>
           <div>
-            <h3>{{ c.titulo }}</h3>
-            <p>{{ c.detalle }}</p>
+            <h3>{{ carrera.titulo }}</h3>
+            <p>{{ carrera.detalle }}</p>
             <ul class="chips">
-              @for (t of c.temas; track t) { <li>{{ t }}</li> }
+              @for (t of carrera.temas; track t) { <li>{{ t }}</li> }
             </ul>
-            @if (c.hito; as h) {
+            @if (carrera.hito; as h) {
               <a class="hito" href="#proyectos" (click)="irA($event, 'proyectos')">
                 <span>{{ h.periodo }}</span>
                 <b>{{ h.titulo }}</b>
@@ -193,17 +256,19 @@
     </ol>
 
     <div class="dos-columnas">
-      <div class="por-mi-cuenta">
-        <h3>Lo que aprendí por mi cuenta</h3>
-        <p>{{ formacion.autodidacta }}</p>
+      <div class="tarjeta por-mi-cuenta" reactivo aparecer>
+        <h3>{{ u.aprendi }}</h3>
+        <p>{{ c().formacion.autodidacta }}</p>
         <ul class="chips">
-          @for (t of formacion.autodidactaTemas; track t) { <li [class.con-logo]="t | logo">@if (t | logo; as l) {<span class="logo"><img [src]="l" alt="" width="17" height="17" loading="lazy" decoding="async" /></span>}{{ t }}</li> }
+          @for (t of c().formacion.autodidactaTemas; track t) {
+            <li [class.con-logo]="t | logo">@if (t | logo; as l) {<span class="logo"><img [src]="l" alt="" width="16" height="16" loading="lazy" decoding="async" /></span>}{{ t }}</li>
+          }
         </ul>
       </div>
-      <div class="por-mi-cuenta">
-        <h3>Idiomas</h3>
-        <dl class="idiomas">
-          @for (i of formacion.idiomas; track i.nombre) {
+      <div class="tarjeta por-mi-cuenta" reactivo aparecer="90">
+        <h3>{{ u.idiomas }}</h3>
+        <dl class="idiomas-lista">
+          @for (i of c().formacion.idiomas; track i.nombre) {
             <div><dt>{{ i.nombre }}</dt><dd>{{ i.nivel }}</dd></div>
           }
         </dl>
@@ -214,21 +279,21 @@
 
 <footer id="contacto" class="contacto">
   <div class="ancho contacto-interior">
-    <div class="contacto-info">
-      <h2>Hablemos</h2>
-      <p class="bajada">¿Tenés una búsqueda abierta? Dejame un mensaje y coordinamos una charla.</p>
+    <div class="contacto-info" aparecer>
+      <h2>{{ u.hablemos }}</h2>
+      <p class="bajada">{{ u.hablemosBajada }}</p>
       <div class="redes">
-        <a [href]="perfil.linkedin" target="_blank" rel="noopener"><img src="assets/stack/linkedin.svg" alt="" width="22" height="22" loading="lazy" /><b>LinkedIn</b><span>federico-nicolas-aris</span></a>
-        <a [href]="perfil.github" target="_blank" rel="noopener"><img src="assets/stack/github-blanco.svg" alt="" width="22" height="22" loading="lazy" /><b>GitHub</b><span>Aris-Federico</span></a>
-        <a [href]="perfil.cv" download><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6" fill="none" stroke="#F2B620" stroke-width="1.8" stroke-linejoin="round" /></svg><b>CV</b><span>PDF, una página</span></a>
+        <a [href]="enlaces.linkedin" target="_blank" rel="noopener"><img src="assets/stack/linkedin.svg" alt="" width="22" height="22" loading="lazy" /><b>LinkedIn</b><span>federico-nicolas-aris</span></a>
+        <a [href]="enlaces.github" target="_blank" rel="noopener"><img [src]="tema() === 'oscuro' ? 'assets/stack/github-blanco.svg' : 'assets/stack/github.svg'" alt="" width="22" height="22" loading="lazy" /><b>GitHub</b><span>Aris-Federico</span></a>
+        <a [href]="enlaces.cv" download><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6" fill="none" stroke="#F2B620" stroke-width="1.8" stroke-linejoin="round" /></svg><b>CV</b><span>{{ g.cvDetalle }}</span></a>
       </div>
     </div>
-    <app-formulario-contacto class="formulario" tono="oscuro" prefijo="inicio" />
-    <button type="button" class="otra-vez" (click)="entrar.emit()">
-      <b>¿Tenés un minuto más?</b>
-      <span>Esta misma información está en mi cuarto en 3D, que armé con Angular y Three.js.</span>
-      <i>Entrar al cuarto</i>
+    <app-formulario-contacto class="tarjeta formulario" aparecer="80" [tono]="tema() === 'oscuro' ? 'oscuro' : 'claro'" prefijo="inicio" />
+    <button type="button" class="tarjeta otra-vez" reactivo="4" aparecer="120" (click)="entrar.emit()">
+      <b>{{ u.otraVezTitulo }}</b>
+      <span>{{ u.otraVezTexto }}</span>
+      <i>{{ g.entrarAlCuarto }}</i>
     </button>
   </div>
-  <p class="ancho firma">Hecho por Federico Aris con Angular y Three.js</p>
+  <p class="ancho firma">{{ u.firma }}</p>
 </footer>

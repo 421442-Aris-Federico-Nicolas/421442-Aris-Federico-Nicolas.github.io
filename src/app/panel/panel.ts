@@ -1,7 +1,8 @@
 import { Component, ElementRef, computed, effect, input, output, signal, viewChild } from '@angular/core';
 import { FormularioContacto } from '../contacto/formulario';
 import { LogoPipe } from '../datos/logos';
-import { AULAQUEST, FORMACION, PERFIL, PINATECH, SECCIONES, STACK, Seccion, SeccionId } from '../datos/secciones';
+import { contenido } from '../datos/preferencias';
+import { ENLACES, Seccion, SeccionId } from '../datos/secciones';
 
 @Component({
   selector: 'app-panel',
@@ -24,14 +25,16 @@ export class Panel {
   readonly cerrar = output<void>();
   readonly ir = output<SeccionId>();
 
-  protected readonly perfil = PERFIL;
-  protected readonly pinatech = PINATECH;
-  protected readonly aulaquest = AULAQUEST;
-  protected readonly stack = STACK;
-  protected readonly formacion = FORMACION;
+  protected readonly enlaces = ENLACES;
+  protected get perfil() { return contenido().perfil; }
+  protected get pinatech() { return contenido().pinatech; }
+  protected get aulaquest() { return contenido().aulaquest; }
+  protected get stack() { return contenido().stack; }
+  protected get formacion() { return contenido().formacion; }
+  protected get ui() { return contenido().ui; }
   protected readonly foto = signal(0);
   protected readonly sinFoto = signal(false);
-  protected readonly seccion = computed(() => SECCIONES.find((s) => s.id === this.id()) ?? null);
+  protected readonly seccion = computed(() => contenido().secciones.find((s) => s.id === this.id()) ?? null);
 
 
   private readonly cuerpo = viewChild<ElementRef<HTMLElement>>('cuerpo');

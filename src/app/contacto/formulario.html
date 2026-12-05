@@ -1,42 +1,42 @@
 @if (estado() === 'enviado') {
   <div class="enviado" role="status">
-    <b>¡Gracias! Tu mensaje me llegó.</b>
-    <p>Te respondo al email que dejaste, normalmente en el día.</p>
-    <button type="button" class="secundario" (click)="otroMensaje()">Enviar otro mensaje</button>
+    <b>{{ t.gracias }}</b>
+    <p>{{ t.respuesta }}</p>
+    <button type="button" class="secundario" (click)="otroMensaje()">{{ t.otro }}</button>
   </div>
 } @else {
   <form (submit)="enviar($event)" novalidate>
     <div class="fila">
       <label [for]="prefijo() + '-nombre'">
-        <span>Nombre</span>
+        <span>{{ t.nombre }}</span>
         <input [id]="prefijo() + '-nombre'" name="nombre" autocomplete="name" required maxlength="80" />
       </label>
       <label [for]="prefijo() + '-empresa'">
-        <span>Empresa <span class="opcional">(opcional)</span></span>
+        <span>{{ t.empresa }} <span class="opcional">{{ t.opcional }}</span></span>
         <input [id]="prefijo() + '-empresa'" name="empresa" autocomplete="organization" maxlength="80" />
       </label>
     </div>
     <label [for]="prefijo() + '-email'">
-      <span>Tu email, para responderte</span>
+      <span>{{ t.email }}</span>
       <input [id]="prefijo() + '-email'" name="email" type="email" autocomplete="email" required maxlength="120" />
     </label>
     <label [for]="prefijo() + '-mensaje'">
-      <span>Mensaje</span>
+      <span>{{ t.mensaje }}</span>
       <textarea [id]="prefijo() + '-mensaje'" name="mensaje" rows="5" required minlength="10" maxlength="3000"
-        placeholder="Contame sobre la búsqueda o el proyecto"></textarea>
+        [placeholder]="t.placeholder"></textarea>
     </label>
     <!-- Campo trampa para bots: una persona no lo ve ni lo completa -->
     <input class="trampa" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
     @if (estado() === 'error') {
       <p class="error" role="alert">
-        {{ error() }}
-        <a [href]="perfil.linkedin" target="_blank" rel="noopener">Ir a LinkedIn</a>
+        {{ t[error()] }}
+        <a [href]="enlaces.linkedin" target="_blank" rel="noopener">{{ t.irLinkedin }}</a>
       </p>
     }
 
     <button type="submit" class="enviar" [disabled]="estado() === 'enviando'">
-      {{ estado() === 'enviando' ? 'Enviando…' : 'Enviar mensaje' }}
+      {{ estado() === 'enviando' ? t.enviando : t.enviar }}
     </button>
   </form>
 }

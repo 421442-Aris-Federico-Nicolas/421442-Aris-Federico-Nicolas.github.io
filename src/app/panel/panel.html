@@ -2,10 +2,10 @@
   <div class="cabecera">
     <span class="objeto">{{ s.objeto }}</span>
     <div class="vecinas">
-      <button type="button" (click)="ir.emit(anterior().id)" [attr.aria-label]="'Sección anterior: ' + anterior().nombre">‹ {{ anterior().nombre }}</button>
-      <button type="button" (click)="ir.emit(siguiente().id)" [attr.aria-label]="'Sección siguiente: ' + siguiente().nombre">{{ siguiente().nombre }} ›</button>
+      <button type="button" (click)="ir.emit(anterior().id)" [attr.aria-label]="ui.cuarto.anterior + ': ' + anterior().nombre">‹ {{ anterior().nombre }}</button>
+      <button type="button" (click)="ir.emit(siguiente().id)" [attr.aria-label]="ui.cuarto.siguiente + ': ' + siguiente().nombre">{{ siguiente().nombre }} ›</button>
     </div>
-    <button #botonCerrar type="button" class="cerrar" (click)="cerrar.emit()" aria-label="Cerrar y volver al cuarto">
+    <button #botonCerrar type="button" class="cerrar" (click)="cerrar.emit()" [attr.aria-label]="ui.panel.cerrar">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
   </div>
@@ -25,7 +25,7 @@
             <p class="bajada">{{ perfil.rol }}</p>
           </div>
         </div>
-        <p class="disponible">Disponible: {{ perfil.disponible }}</p>
+        <p class="disponible">{{ ui.general.disponible }}: {{ perfil.disponible }}</p>
         <p>{{ perfil.resumen }}</p>
         <p>{{ perfil.bio }}</p>
         <dl class="datos">
@@ -34,78 +34,78 @@
           }
         </dl>
         <div class="botones">
-          <button type="button" class="boton principal" (click)="ir.emit('contacto')">Contactarme</button>
-          <button type="button" class="boton" (click)="ir.emit('pinatech')">Ver Pinatech</button>
-          <a class="boton" [href]="perfil.cv" download>Descargar CV</a>
+          <button type="button" class="boton principal" (click)="ir.emit('contacto')">{{ ui.panel.contactarme }}</button>
+          <button type="button" class="boton" (click)="ir.emit('pinatech')">{{ ui.panel.verPinatech }}</button>
+          <a class="boton" [href]="enlaces.cv" download>{{ ui.general.descargarCv }}</a>
         </div>
       }
 
       @case ('pinatech') {
-        <span class="etiqueta verde">Lista para vender</span>
+        <span class="etiqueta verde">{{ ui.panel.pinatechEtiqueta }}</span>
         <h2>Pinatech</h2>
-        <p class="bajada">Tienda online de hardware con servicio técnico</p>
-        <a class="galeria" [href]="pinatech.sitio" target="_blank" rel="noopener" [style.aspect-ratio]="pinatech.galeria[foto()].proporcion">
+        <p class="bajada">{{ ui.panel.pinatechBajada }}</p>
+        <a class="galeria" [href]="enlaces.pinatech" target="_blank" rel="noopener" [style.aspect-ratio]="pinatech.galeria[foto()].proporcion">
           <img [src]="pinatech.galeria[foto()].src" [alt]="pinatech.galeria[foto()].alt" />
         </a>
-        <div class="miniaturas" aria-label="Imágenes de Pinatech">
+        <div class="miniaturas" role="group" [attr.aria-label]="ui.inicio.imagenesPinatech">
           @for (g of pinatech.galeria; track g.src; let i = $index) {
-            <button type="button" [attr.aria-pressed]="foto() === i" [attr.aria-label]="'Ver imagen ' + (i + 1)" (click)="foto.set(i)">
+            <button type="button" [attr.aria-pressed]="foto() === i" [attr.aria-label]="ui.inicio.verImagen + ' ' + (i + 1)" (click)="foto.set(i)">
               <img [src]="g.src" alt="" loading="lazy" />
             </button>
           }
         </div>
         @for (p of pinatech.intro; track p) { <p>{{ p }}</p> }
-        <h3>Qué tiene</h3>
+        <h3>{{ ui.inicio.queTiene }}</h3>
         <dl class="modulos">
           @for (f of pinatech.funciones; track f.titulo) {
             <div><dt>{{ f.titulo }}</dt><dd>{{ f.detalle }}</dd></div>
           }
         </dl>
-        <h3>Cómo está hecha</h3>
+        <h3>{{ ui.inicio.comoEsta }}</h3>
         <ul class="decisiones">
           @for (d of pinatech.decisiones; track d) { <li>{{ d }}</li> }
         </ul>
-        <h3>Stack</h3>
+        <h3>{{ ui.panel.stack }}</h3>
         <ul class="chips">
           @for (t of pinatech.stack; track t; let i = $index) { <li [class.fuerte]="i < 3" [class.con-logo]="t | logo">@if (t | logo; as l) {<span class="logo"><img [src]="l" alt="" width="16" height="16" loading="lazy" decoding="async" /></span>}{{ t }}</li> }
         </ul>
         <div class="botones">
-          <a class="boton principal" [href]="pinatech.sitio" target="_blank" rel="noopener">Visitar pinatech.com.ar</a>
-          <a class="boton" [href]="pinatech.codigo" target="_blank" rel="noopener">Ver el código</a>
+          <a class="boton principal" [href]="enlaces.pinatech" target="_blank" rel="noopener">{{ ui.inicio.visitarPinatech }}</a>
+          <a class="boton" [href]="enlaces.pinatechCodigo" target="_blank" rel="noopener">{{ ui.inicio.verCodigo }}</a>
         </div>
       }
 
       @case ('aulaquest') {
         <span class="etiqueta naranja">UTN FRC · {{ aulaquest.periodo }}</span>
         <h2>AulaQuest</h2>
-        <p class="bajada">Plataforma gamificada para aprender programación</p>
+        <p class="bajada">{{ ui.panel.aulaquestBajada }}</p>
         <dl class="cifras">
           @for (d of aulaquest.datos; track d.texto) {
             <div><dt>{{ d.valor }}</dt><dd>{{ d.texto }}</dd></div>
           }
         </dl>
         @for (p of aulaquest.intro; track p) { <p>{{ p }}</p> }
-        <h3>Lo que hizo mi equipo</h3>
+        <h3>{{ ui.inicio.loQueHizoEquipo }}</h3>
         <p>{{ aulaquest.equipo }}</p>
-        <h3>Mi aporte, como full stack</h3>
+        <h3>{{ ui.inicio.miAporte }}</h3>
         <dl class="modulos">
           @for (a of aulaquest.aportes; track a.titulo) {
             <div><dt>{{ a.titulo }}</dt><dd>{{ a.detalle }}</dd></div>
           }
         </dl>
-        <h3>Stack</h3>
+        <h3>{{ ui.panel.stack }}</h3>
         <ul class="chips">
           @for (t of aulaquest.stack; track t; let i = $index) { <li [class.fuerte]="i < 3" [class.con-logo]="t | logo">@if (t | logo; as l) {<span class="logo"><img [src]="l" alt="" width="16" height="16" loading="lazy" decoding="async" /></span>}{{ t }}</li> }
         </ul>
         <div class="botones">
-          <a class="boton principal" [href]="aulaquest.sitio" target="_blank" rel="noopener">Ver AulaQuest</a>
+          <a class="boton principal" [href]="enlaces.aulaquest" target="_blank" rel="noopener">{{ ui.inicio.verAulaquest }}</a>
         </div>
-        <p class="nota">El código es privado de la cátedra, por eso no hay enlace al repositorio.</p>
+        <p class="nota">{{ ui.inicio.notaAulaquest }}</p>
       }
 
       @case ('stack') {
-        <h2>Lo que tiene adentro</h2>
-        <p class="bajada">Mi stack por área, empezando por lo que más uso</p>
+        <h2>{{ ui.panel.stackTitulo }}</h2>
+        <p class="bajada">{{ ui.panel.stackBajada }}</p>
         <div class="grupos">
           @for (g of stack; track g.area) {
             <div class="grupo">
@@ -118,27 +118,27 @@
             </div>
           }
         </div>
-        <h3>Diseño de software</h3>
-        <p>UML, arquitectura por capas, principios SOLID y patrones de diseño.</p>
+        <h3>{{ ui.panel.diseno }}</h3>
+        <p>{{ ui.inicio.disenoTexto }}</p>
       }
 
       @case ('formacion') {
-        <span class="etiqueta naranja">UTN Facultad Regional Córdoba</span>
-        <h2>Formación</h2>
-        <p class="bajada">Dos carreras de sistemas en la UTN y un proyecto propio en producción</p>
+        <span class="etiqueta naranja">{{ ui.panel.formacionEtiqueta }}</span>
+        <h2>{{ ui.inicio.formacion }}</h2>
+        <p class="bajada">{{ ui.panel.formacionBajada }}</p>
         <dl class="cifras">
           @for (d of formacion.datos; track d.texto) {
             <div><dt>{{ d.valor }}</dt><dd>{{ d.texto }}</dd></div>
           }
         </dl>
 
-        <h3>Recorrido</h3>
+        <h3>{{ ui.panel.recorrido }}</h3>
         <ol class="recorrido">
           @for (c of formacion.carreras; track c.titulo) {
             <li [class.actual]="c.actual">
               <div class="periodo">
                 <span>{{ c.periodo }}</span>
-                @if (c.actual) { <em>En curso</em> } @else { <em class="cerrada">{{ c.estado }}</em> }
+                @if (c.actual) { <em>{{ ui.panel.enCurso }}</em> } @else { <em class="cerrada">{{ c.estado }}</em> }
               </div>
               <b>{{ c.titulo }}</b>
               <p>{{ c.detalle }}</p>
@@ -150,23 +150,23 @@
                   <span>{{ h.periodo }}</span>
                   <b>{{ h.titulo }}</b>
                   <small>{{ h.detalle }}</small>
-                  <i aria-hidden="true">Ver proyecto ›</i>
+                  <i aria-hidden="true">{{ ui.panel.verProyecto }}</i>
                 </button>
               }
             </li>
           }
         </ol>
 
-        <h3>Lo que aprendí por mi cuenta</h3>
+        <h3>{{ ui.inicio.aprendi }}</h3>
         <div class="por-mi-cuenta">
           <p>{{ formacion.autodidacta }}</p>
           <ul class="chips">
             @for (t of formacion.autodidactaTemas; track t) { <li [class.con-logo]="t | logo">@if (t | logo; as l) {<span class="logo"><img [src]="l" alt="" width="16" height="16" loading="lazy" decoding="async" /></span>}{{ t }}</li> }
           </ul>
-          <button type="button" class="boton" (click)="ir.emit('pinatech')">Ver Pinatech</button>
+          <button type="button" class="boton" (click)="ir.emit('pinatech')">{{ ui.panel.verPinatech }}</button>
         </div>
 
-        <h3>Idiomas</h3>
+        <h3>{{ ui.inicio.idiomas }}</h3>
         <dl class="datos">
           @for (i of formacion.idiomas; track i.nombre) {
             <div><dt>{{ i.nombre }}</dt><dd>{{ i.nivel }}</dd></div>
@@ -175,14 +175,14 @@
       }
 
       @case ('contacto') {
-        <h2>Hablemos</h2>
-        <p class="bajada">¿Tenés una búsqueda abierta? Dejame un mensaje y coordinamos una charla.</p>
+        <h2>{{ ui.inicio.hablemos }}</h2>
+        <p class="bajada">{{ ui.inicio.hablemosBajada }}</p>
         <app-formulario-contacto prefijo="cuarto" />
-        <h3>También estoy en</h3>
+        <h3>{{ ui.panel.tambienEstoy }}</h3>
         <div class="redes">
-          <a [href]="perfil.linkedin" target="_blank" rel="noopener"><img src="assets/stack/linkedin.svg" alt="" width="20" height="20" loading="lazy" /><b>LinkedIn</b><span>federico-nicolas-aris</span></a>
-          <a [href]="perfil.github" target="_blank" rel="noopener"><img src="assets/stack/github.svg" alt="" width="20" height="20" loading="lazy" /><b>GitHub</b><span>Aris-Federico</span></a>
-          <a [href]="perfil.cv" download><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6" fill="none" stroke="#1B1530" stroke-width="1.8" stroke-linejoin="round" /></svg><b>CV</b><span>PDF, una página</span></a>
+          <a [href]="enlaces.linkedin" target="_blank" rel="noopener"><img src="assets/stack/linkedin.svg" alt="" width="20" height="20" loading="lazy" /><b>LinkedIn</b><span>federico-nicolas-aris</span></a>
+          <a [href]="enlaces.github" target="_blank" rel="noopener"><img src="assets/stack/github.svg" alt="" width="20" height="20" loading="lazy" /><b>GitHub</b><span>Aris-Federico</span></a>
+          <a [href]="enlaces.cv" download><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6" fill="none" stroke="#1B1530" stroke-width="1.8" stroke-linejoin="round" /></svg><b>CV</b><span>{{ ui.general.cvDetalle }}</span></a>
         </div>
       }
     }

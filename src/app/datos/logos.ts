@@ -38,6 +38,13 @@ const LOGOS: Record<string, string> = {
   'integración con mercado pago': 'mercadopago',
   'zipnova': 'paquete',
   'trabajo con agentes de ia': 'ia',
+  'claude code': 'ia',
+  'codex': 'ia',
+  // Nombres de la versión en inglés
+  'spring security and jwt': 'spring-security',
+  'mercado pago integration': 'mercadopago',
+  'ci with github actions': 'github-actions',
+  'working with ai agents': 'ia',
   'linkedin': 'linkedin',
   'github': 'github',
 };

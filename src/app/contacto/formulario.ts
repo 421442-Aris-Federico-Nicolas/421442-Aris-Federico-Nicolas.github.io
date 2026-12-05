@@ -1,5 +1,6 @@
 import { Component, input, signal } from '@angular/core';
-import { CONTACTO, PERFIL } from '../datos/secciones';
+import { contenido } from '../datos/preferencias';
+import { CONTACTO, ENLACES } from '../datos/secciones';
 
 type Estado = 'listo' | 'enviando' | 'enviado' | 'error';
 
@@ -18,9 +19,11 @@ export class FormularioContacto {
   /** Prefijo para los id de los campos, por si hay más de un formulario en pantalla. */
   readonly prefijo = input('contacto');
 
-  protected readonly perfil = PERFIL;
+  protected readonly enlaces = ENLACES;
+  protected get t() { return contenido().ui.formulario; }
   protected readonly estado = signal<Estado>('listo');
-  protected readonly error = signal('');
+  /** Qué mensaje de error mostrar; se guarda la clave y no el texto, así cambia con el idioma. */
+  protected readonly error = signal<'noConectado' | 'error'>('error');
 
   protected async enviar(evento: SubmitEvent): Promise<void> {
     evento.preventDefault();
@@ -31,7 +34,7 @@ export class FormularioContacto {
     if (datos.get('botcheck')) return; // Lo completó un bot
 
     if (!CONTACTO.clave) {
-      this.fallar('El formulario todavía no está conectado. Mientras tanto, escribime por LinkedIn.');
+      this.fallar('noConectado');
       return;
     }
 
@@ -44,11 +47,11 @@ export class FormularioContacto {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: CONTACTO.clave,
-          subject: `Portfolio: mensaje de ${nombre}${empresa ? ` (${empresa})` : ''}`,
+          subject: `${this.t.asunto} ${nombre}${empresa ? ` (${empresa})` : ''}`,
           from_name: 'Portfolio de Federico Aris',
           nombre,
           email: String(datos.get('email') ?? '').trim(),
-          empresa: empresa || 'No la indicó',
+          empresa: empresa || this.t.sinEmpresa,
           mensaje: String(datos.get('mensaje') ?? '').trim(),
         }),
       });
@@ -57,7 +60,7 @@ export class FormularioContacto {
       this.estado.set('enviado');
       form.reset();
     } catch {
-      this.fallar('No se pudo enviar el mensaje. Probá de nuevo en un rato o escribime por LinkedIn.');
+      this.fallar('error');
     }
   }
 
@@ -65,8 +68,8 @@ export class FormularioContacto {
     this.estado.set('listo');
   }
 
-  private fallar(mensaje: string): void {
-    this.error.set(mensaje);
+  private fallar(motivo: 'noConectado' | 'error'): void {
+    this.error.set(motivo);
     this.estado.set('error');
   }
 }

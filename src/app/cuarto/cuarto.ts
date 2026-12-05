@@ -1,7 +1,8 @@
 import { Component, computed, output, signal } from '@angular/core';
 import { Escena } from '../escena/escena';
 import { Panel } from '../panel/panel';
-import { PERFIL, SECCIONES, SeccionId } from '../datos/secciones';
+import { contenido } from '../datos/preferencias';
+import { ENLACES, SeccionId } from '../datos/secciones';
 import type { Modo } from '../escena/cuarto-escena';
 
 @Component({
@@ -15,8 +16,10 @@ export class Cuarto {
   /** Volver a la página de inicio, la versión liviana sin 3D. */
   readonly salir = output<void>();
 
-  protected readonly perfil = PERFIL;
-  protected readonly secciones = SECCIONES;
+  protected readonly enlaces = ENLACES;
+  protected get perfil() { return contenido().perfil; }
+  protected get secciones() { return contenido().secciones; }
+  protected get ui() { return contenido().ui; }
   protected readonly elegido = signal<SeccionId | null>(null);
   protected readonly sinWebgl = signal(false);
   protected readonly modo = signal<Modo>('afuera');
@@ -39,10 +42,11 @@ export class Cuarto {
   protected readonly siguiente = computed(() => this.vecina(1));
 
   private vecina(paso: number) {
-    const n = SECCIONES.length;
-    const i = SECCIONES.findIndex((s) => s.id === this.elegido());
-    if (i < 0) return paso > 0 ? SECCIONES[0] : SECCIONES[n - 1];
-    return SECCIONES[(i + paso + n) % n];
+    const secciones = contenido().secciones;
+    const n = secciones.length;
+    const i = secciones.findIndex((s) => s.id === this.elegido());
+    if (i < 0) return paso > 0 ? secciones[0] : secciones[n - 1];
+    return secciones[(i + paso + n) % n];
   }
 
   /** Centro vertical del área que queda libre del panel, para ubicar las flechas. */
