@@ -25,14 +25,13 @@
             <p class="bajada">{{ perfil.rol }}</p>
           </div>
         </div>
-        <p class="disponible">Disponible: Córdoba (híbrido) o remoto</p>
-        <p>Construyo aplicaciones web de punta a punta con Java, Spring Boot, Angular y PostgreSQL.</p>
-        <p>Estudio la Tecnicatura en Programación en la UTN (me recibo en julio de 2027) y antes cursé 3 años de Ingeniería en Sistemas. Me gusta el backend bien pensado: que los datos sean consistentes y que las integraciones no fallen.</p>
+        <p class="disponible">Disponible: {{ perfil.disponible }}</p>
+        <p>{{ perfil.resumen }}</p>
+        <p>{{ perfil.bio }}</p>
         <dl class="datos">
-          <div><dt>Ubicación</dt><dd>Córdoba, Argentina</dd></div>
-          <div><dt>Modalidad</dt><dd>Híbrido o remoto</dd></div>
-          <div><dt>Stack principal</dt><dd>Java, Spring, Angular</dd></div>
-          <div><dt>Idiomas</dt><dd>Español, inglés B2</dd></div>
+          @for (d of perfil.datos; track d.titulo) {
+            <div><dt>{{ d.titulo }}</dt><dd>{{ d.valor }}</dd></div>
+          }
         </dl>
         <div class="botones">
           <button type="button" class="boton principal" (click)="ir.emit('contacto')">Contactarme</button>

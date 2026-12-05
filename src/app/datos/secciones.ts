@@ -26,6 +26,15 @@ export const PERFIL = {
   github: 'https://github.com/Aris-Federico',
   linkedin: 'https://www.linkedin.com/in/federico-nicolas-aris-1001b6199/',
   cv: 'cv/Federico_Aris_CV.pdf',
+  disponible: 'Córdoba (híbrido) o remoto',
+  resumen: 'Construyo aplicaciones web de punta a punta con Java, Spring Boot, Angular y PostgreSQL.',
+  bio: 'Estudio la Tecnicatura en Programación en la UTN (me recibo en julio de 2027) y antes cursé 3 años de Ingeniería en Sistemas. Me gusta el backend bien pensado: que los datos sean consistentes y que las integraciones no fallen.',
+  datos: [
+    { titulo: 'Ubicación', valor: 'Córdoba, Argentina' },
+    { titulo: 'Modalidad', valor: 'Híbrido o remoto' },
+    { titulo: 'Stack principal', valor: 'Java, Spring, Angular' },
+    { titulo: 'Idiomas', valor: 'Español, inglés B2' },
+  ],
 };
 
 export const PINATECH = {

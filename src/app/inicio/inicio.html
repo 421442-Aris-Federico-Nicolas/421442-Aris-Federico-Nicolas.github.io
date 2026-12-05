@@ -1,0 +1,228 @@
+<header class="barra">
+  <div class="ancho barra-interior">
+    <a class="marca" href="#arriba" (click)="irA($event, 'arriba')">Federico Aris</a>
+    <nav aria-label="Secciones">
+      @for (s of indice; track s.id) {
+        <a [href]="'#' + s.id" (click)="irA($event, s.id)">{{ s.nombre }}</a>
+      }
+    </nav>
+    <button type="button" class="ver-cuarto" (click)="entrar.emit()">Ver en 3D</button>
+  </div>
+</header>
+
+<section class="portada" id="arriba">
+  <div class="ancho portada-interior">
+    <div class="presentacion">
+      <h1>{{ perfil.nombre }}</h1>
+      <p class="rol">{{ perfil.rol }} junior</p>
+      <p class="disponible">Disponible: {{ perfil.disponible }}</p>
+      <p class="resumen">{{ perfil.resumen }} {{ perfil.bio }}</p>
+      <div class="acciones">
+        <a class="boton principal" [href]="perfil.cv" download>Descargar CV</a>
+        <a class="boton" [href]="'mailto:' + perfil.email">Escribime</a>
+        <a class="boton" [href]="perfil.linkedin" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="boton" [href]="perfil.github" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+
+    <button type="button" class="puerta" (click)="entrar.emit()">
+      <img src="assets/cuarto.webp" alt="" width="840" height="784" fetchpriority="high" />
+      <span class="puerta-texto">
+        <b>Recorré mi cuarto en 3D</b>
+        <span>El monitor es Pinatech, el póster AulaQuest y la PC mi stack. Tocá un objeto para abrirlo.</span>
+      </span>
+      <span class="puerta-boton" aria-hidden="true">Entrar al cuarto</span>
+    </button>
+  </div>
+
+  <div class="ancho">
+    <dl class="ficha">
+      @for (d of perfil.datos; track d.titulo) {
+        <div><dt>{{ d.titulo }}</dt><dd>{{ d.valor }}</dd></div>
+      }
+      <div><dt>Egreso previsto</dt><dd>Julio de 2027</dd></div>
+    </dl>
+  </div>
+</section>
+
+<main class="contenido">
+  <section id="proyectos" class="ancho bloque">
+    <h2>Proyectos</h2>
+
+    <article class="proyecto">
+      <div class="proyecto-cabecera">
+        <div>
+          <h3>Pinatech</h3>
+          <p class="bajada">Tienda online de hardware con servicio técnico, hecha solo de punta a punta</p>
+        </div>
+        <span class="estado verde">En producción</span>
+      </div>
+
+      <div class="proyecto-cuerpo">
+        <div class="galeria">
+          <a class="foto" [href]="pinatech.sitio" target="_blank" rel="noopener" [style.aspect-ratio]="pinatech.galeria[foto()].proporcion">
+            <img [src]="pinatech.galeria[foto()].src" [alt]="pinatech.galeria[foto()].alt" loading="lazy" decoding="async" />
+          </a>
+          <div class="miniaturas" role="group" aria-label="Imágenes de Pinatech">
+            @for (g of pinatech.galeria; track g.src; let i = $index) {
+              <button type="button" [attr.aria-pressed]="foto() === i" [attr.aria-label]="'Ver imagen ' + (i + 1)" (click)="foto.set(i)">
+                <img [src]="g.src" alt="" loading="lazy" decoding="async" />
+              </button>
+            }
+          </div>
+        </div>
+        <div class="texto">
+          @for (p of pinatech.intro; track p) { <p>{{ p }}</p> }
+          <ul class="chips">
+            @for (t of pinatech.stack; track t; let i = $index) { <li [class.fuerte]="i < 3">{{ t }}</li> }
+          </ul>
+          <div class="acciones">
+            <a class="boton oscuro" [href]="pinatech.sitio" target="_blank" rel="noopener">Visitar pinatech.com.ar</a>
+            <a class="boton claro" [href]="pinatech.codigo" target="_blank" rel="noopener">Ver el código</a>
+          </div>
+        </div>
+      </div>
+
+      <h4>Qué tiene</h4>
+      <dl class="modulos">
+        @for (f of pinatech.funciones; track f.titulo) {
+          <div><dt>{{ f.titulo }}</dt><dd>{{ f.detalle }}</dd></div>
+        }
+      </dl>
+      <h4>Cómo está hecha</h4>
+      <ul class="decisiones">
+        @for (d of pinatech.decisiones; track d) { <li>{{ d }}</li> }
+      </ul>
+    </article>
+
+    <article class="proyecto">
+      <div class="proyecto-cabecera">
+        <div>
+          <h3>AulaQuest</h3>
+          <p class="bajada">Plataforma gamificada para aprender programación, Trabajo Práctico Integrador de la UTN FRC</p>
+        </div>
+        <span class="estado naranja">Completado, {{ aulaquest.periodo.toLowerCase() }}</span>
+      </div>
+
+      <dl class="cifras">
+        @for (d of aulaquest.datos; track d.texto) {
+          <div><dt>{{ d.valor }}</dt><dd>{{ d.texto }}</dd></div>
+        }
+      </dl>
+
+      <div class="dos-columnas">
+        <div>
+          @for (p of aulaquest.intro; track p) { <p>{{ p }}</p> }
+        </div>
+        <div>
+          <h4 class="sin-margen">Lo que hizo mi equipo</h4>
+          <p>{{ aulaquest.equipo }}</p>
+        </div>
+      </div>
+
+      <h4>Mi aporte, como full stack</h4>
+      <dl class="modulos">
+        @for (a of aulaquest.aportes; track a.titulo) {
+          <div><dt>{{ a.titulo }}</dt><dd>{{ a.detalle }}</dd></div>
+        }
+      </dl>
+      <ul class="chips">
+        @for (t of aulaquest.stack; track t; let i = $index) { <li [class.fuerte]="i < 3">{{ t }}</li> }
+      </ul>
+      <div class="acciones">
+        <a class="boton oscuro" [href]="aulaquest.sitio" target="_blank" rel="noopener">Ver AulaQuest</a>
+      </div>
+      <p class="nota">El código es privado de la cátedra, por eso no hay enlace al repositorio.</p>
+    </article>
+  </section>
+
+  <section id="stack" class="ancho bloque">
+    <h2>Stack</h2>
+    <p class="bajada">Por área, empezando por lo que más uso</p>
+    <div class="grupos">
+      @for (g of stack; track g.area) {
+        <div class="grupo">
+          <h3>{{ g.area }}</h3>
+          <ul class="chips con-logo">
+            @for (t of g.items; track t.nombre; let i = $index) {
+              <li [class.fuerte]="i < g.fuertes"><span class="logo"><img [src]="t.logo" alt="" width="17" height="17" loading="lazy" decoding="async" /></span>{{ t.nombre }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+    <p class="diseno"><b>Diseño de software:</b> UML, arquitectura por capas, principios SOLID y patrones de diseño.</p>
+  </section>
+
+  <section id="formacion" class="ancho bloque">
+    <h2>Formación</h2>
+    <p class="bajada">Dos carreras de sistemas en la UTN Facultad Regional Córdoba y un proyecto propio en producción</p>
+
+    <ol class="recorrido">
+      @for (c of formacion.carreras; track c.titulo) {
+        <li [class.actual]="c.actual">
+          <div class="periodo">
+            <span>{{ c.periodo }}</span>
+            <em [class.cerrada]="!c.actual">{{ c.estado }}</em>
+          </div>
+          <div>
+            <h3>{{ c.titulo }}</h3>
+            <p>{{ c.detalle }}</p>
+            <ul class="chips">
+              @for (t of c.temas; track t) { <li>{{ t }}</li> }
+            </ul>
+            @if (c.hito; as h) {
+              <a class="hito" href="#proyectos" (click)="irA($event, 'proyectos')">
+                <span>{{ h.periodo }}</span>
+                <b>{{ h.titulo }}</b>
+                <small>{{ h.detalle }}</small>
+              </a>
+            }
+          </div>
+        </li>
+      }
+    </ol>
+
+    <div class="dos-columnas">
+      <div class="por-mi-cuenta">
+        <h3>Lo que aprendí por mi cuenta</h3>
+        <p>{{ formacion.autodidacta }}</p>
+        <ul class="chips">
+          @for (t of formacion.autodidactaTemas; track t) { <li>{{ t }}</li> }
+        </ul>
+      </div>
+      <div class="por-mi-cuenta">
+        <h3>Idiomas</h3>
+        <dl class="idiomas">
+          @for (i of formacion.idiomas; track i.nombre) {
+            <div><dt>{{ i.nombre }}</dt><dd>{{ i.nivel }}</dd></div>
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="contacto" class="contacto">
+  <div class="ancho contacto-interior">
+    <div>
+      <h2>Hablemos</h2>
+      <p class="bajada">¿Tenés una búsqueda abierta? Escribime y coordinamos una charla.</p>
+      <p class="correo">
+        <a [href]="'mailto:' + perfil.email">{{ perfil.email }}</a>
+        <button type="button" (click)="copiar()" aria-live="polite">{{ copiado() ? 'Copiado' : 'Copiar' }}</button>
+      </p>
+      <div class="redes">
+        <a [href]="perfil.linkedin" target="_blank" rel="noopener"><b>LinkedIn</b><span>federico-nicolas-aris</span></a>
+        <a [href]="perfil.github" target="_blank" rel="noopener"><b>GitHub</b><span>Aris-Federico</span></a>
+        <a [href]="perfil.cv" download><b>CV</b><span>PDF, una página</span></a>
+      </div>
+    </div>
+    <button type="button" class="otra-vez" (click)="entrar.emit()">
+      <b>¿Tenés un minuto más?</b>
+      <span>Esta misma información está en mi cuarto en 3D, que armé con Angular y Three.js.</span>
+      <i>Entrar al cuarto</i>
+    </button>
+  </div>
+  <p class="ancho firma">Hecho por Federico Aris con Angular y Three.js</p>
+</footer>

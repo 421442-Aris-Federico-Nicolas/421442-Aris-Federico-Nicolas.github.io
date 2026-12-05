@@ -2,6 +2,7 @@
   --ancho-modal: min(760px, calc(100vw - 200px));
   position: relative;
   height: 100dvh;
+  background: radial-gradient(90% 70% at 50% 45%, #2A2B52 0%, #17182E 55%, #0F1020 100%);
   /* clip y no hidden: con hidden, enfocar una etiqueta que quedó fuera de pantalla desplazaba todo */
   overflow: clip;
 }
@@ -52,6 +53,19 @@
   white-space: nowrap;
 }
 .enlaces a:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.enlaces .inicio {
+  border: 0;
+  background: none;
+  color: #DCD9F5;
+  font: 14.5px var(--texto);
+  padding: 9px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.enlaces .corto { display: none; }
+.enlaces .inicio:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.sin-webgl .enlace { border: 0; background: none; padding: 0; color: var(--amarillo); text-decoration: underline; cursor: pointer; }
 .enlaces a.cv { background: #F2B620; color: #1B1530; font-weight: 600; }
 .enlaces a.cv:hover { background: #FFC93C; }
 .con-panel .enlaces { opacity: 0; pointer-events: none; }
@@ -114,7 +128,11 @@
   .intro h1 { font-size: 40px; margin-bottom: 6px; }
   .rol { margin-bottom: 10px; }
   .enlaces { top: auto; bottom: 200px; right: 50%; translate: 50% 0; }
-  .enlaces a:not(.cv) { background: rgba(20, 22, 40, 0.6); }
+  .enlaces a:not(.cv), .enlaces .inicio { background: rgba(20, 22, 40, 0.6); }
+  .enlaces { gap: 5px; }
+  .enlaces a, .enlaces .inicio { padding: 9px 11px; font-size: 14px; }
+  .enlaces .largo { display: none; }
+  .enlaces .corto { display: inline; }
   .con-panel .intro { opacity: 0; }
 }
 
@@ -161,7 +179,7 @@
 .adentro .ayuda { background: rgba(14, 15, 31, 0.75); padding: 6px 12px; border-radius: 999px; color: #DCD9F5; }
 @media (max-width: 760px) {
   .adentro .enlaces { top: 14px; bottom: auto; right: 14px; translate: none; }
-  .adentro .enlaces a { display: none; }
+  .adentro .enlaces a, .adentro .enlaces .inicio { display: none; }
 }
 
 /* Velo detrás del modal: atenúa el cuarto y cierra al tocarlo */

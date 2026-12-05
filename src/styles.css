@@ -8,12 +8,10 @@
 * { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; height: 100%; }
 body {
-  background:
-    radial-gradient(90% 70% at 50% 45%, #2A2B52 0%, #17182E 55%, #0F1020 100%);
+  background: #17182E;
   color: #F5F3FF;
   font: 16px/1.55 var(--texto);
   -webkit-font-smoothing: antialiased;
-  overflow: hidden;
 }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--amarillo); outline-offset: 3px; }

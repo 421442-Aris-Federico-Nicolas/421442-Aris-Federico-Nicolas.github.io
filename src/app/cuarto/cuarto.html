@@ -11,6 +11,7 @@
     @if (modo() === 'adentro') {
       <button type="button" class="salir" (click)="cambiarModo('afuera')">Ver desde afuera</button>
     }
+    <button type="button" class="inicio" (click)="salir.emit()" aria-label="Ver la versión simple, sin 3D"><span class="largo">Versión simple</span><span class="corto">Inicio</span></button>
     <a [href]="perfil.github" target="_blank" rel="noopener">GitHub</a>
     <a [href]="perfil.linkedin" target="_blank" rel="noopener">LinkedIn</a>
     <a class="cv" [href]="perfil.cv" download>Descargar CV</a>
@@ -19,7 +20,7 @@
   @if (sinWebgl()) {
     <section class="sin-webgl">
       <h2>Tu navegador no muestra 3D</h2>
-      <p>Igual podés recorrer todo desde acá abajo.</p>
+      <p>Igual podés recorrer todo desde acá abajo, o <button type="button" class="enlace" (click)="salir.emit()">ver la versión simple</button>.</p>
     </section>
   }
 
